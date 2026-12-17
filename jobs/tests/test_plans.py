@@ -66,7 +66,7 @@ def seeded(fake_db):
 def test_plan_saved_for_each_user(fake_db):
     fpl, star = seeded(fake_db)
     summary = run_plans(fpl, fake_db, NOW)
-    assert summary.startswith("1 plan (1001: ")
+    assert summary.startswith("1 plan in ") and "s each) (1001: " in summary
     row = fake_db.rows("transfer_plans")[0]
     assert row["user_id"] == "u1" and row["from_gameweek"] == 6 and row["horizon"] == 4
     assert row["free_transfers"] == 5 and row["bank"] == 5  # five quiet weeks banked the maximum
@@ -95,3 +95,77 @@ def test_plans_skip_politely_before_the_migration(fake_db):
 
 def test_no_users(fake_db):
     assert run_plans(FakeFpl({"events": [], "elements": []}), fake_db, NOW) == "no users with a team yet"
+
+
+def ticking(*readings):
+    """A fake clock that returns these readings in turn, then keeps the last one."""
+    values = list(readings)
+
+    def clock():
+        return values.pop(0) if len(values) > 1 else values[0]
+
+    return clock
+
+
+def test_inactive_users_are_skipped_unless_they_have_notifications(fake_db):
+    fpl, _ = seeded(fake_db)
+    fake_db.rows("profiles")[0]["last_seen_at"] = "2026-09-01T10:00:00+00:00"  # 34 days before NOW
+    summary = run_plans(fpl, fake_db, NOW)
+    assert summary == "no active users (1 inactive skipped)"
+    assert fake_db.rows("transfer_plans") == []
+
+    fake_db.rows("push_subscriptions").append({"user_id": "u1", "endpoint": "https://push.example/1"})
+    assert run_plans(fpl, fake_db, NOW).startswith("1 plan in ")
+
+
+def test_recently_seen_and_never_seen_users_are_planned(fake_db):
+    fpl, _ = seeded(fake_db)
+    fake_db.rows("profiles")[0]["last_seen_at"] = "2026-10-01T10:00:00+00:00"
+    assert run_plans(fpl, fake_db, NOW).startswith("1 plan in ")
+    fake_db.rows("profiles")[0]["last_seen_at"] = None
+    assert run_plans(fpl, fake_db, NOW).startswith("1 plan in ")
+
+
+def test_users_without_a_plan_go_first_then_the_oldest(fake_db):
+    from raptor.optimizer.run import users_to_plan
+
+    fake_db.rows("profiles").extend(
+        [
+            {"user_id": "old", "fpl_team_id": 1},
+            {"user_id": "new", "fpl_team_id": 2},
+            {"user_id": "none", "fpl_team_id": 3},
+        ]
+    )
+    fake_db.rows("transfer_plans").extend(
+        [
+            {"user_id": "new", "created_at": "2026-10-05T09:00:00+00:00"},
+            {"user_id": "old", "created_at": "2026-10-05T06:00:00+00:00"},
+        ]
+    )
+    profiles, inactive = users_to_plan(fake_db, NOW)
+    assert [p["user_id"] for p in profiles] == ["none", "old", "new"]
+    assert inactive == 0
+
+
+def test_time_budget_leaves_the_rest_for_the_next_run(fake_db, monkeypatch):
+    fpl, _ = seeded(fake_db)
+    fake_db.rows("profiles").append({"user_id": "u2", "fpl_team_id": 2002})
+    monkeypatch.setenv("PLAN_BUDGET_SECONDS", "60")
+    # start, check user 1, user 1 begins, user 1 ends, check user 2 (past the budget)
+    summary = run_plans(fpl, fake_db, NOW, clock=ticking(0, 0, 0, 4, 61))
+    assert summary.startswith("1 plan in 4s (4.0s each)")
+    assert summary.endswith("; 1 deferred to the next run (time budget)")
+    assert [r["user_id"] for r in fake_db.rows("transfer_plans")] == ["u1"]
+
+
+def test_planner_works_before_the_last_seen_migration(fake_db):
+    fpl, _ = seeded(fake_db)
+    real_select = fake_db.select
+
+    def select(table, columns="*", *args, **kwargs):
+        if table == "profiles" and "last_seen_at" in columns:
+            raise SupabaseError('select profiles failed: HTTP 400 {"code":"42703","message":"column profiles.last_seen_at does not exist"}')
+        return real_select(table, columns, *args, **kwargs)
+
+    fake_db.select = select
+    assert run_plans(fpl, fake_db, NOW).startswith("1 plan in ")

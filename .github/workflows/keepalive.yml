@@ -1,0 +1,40 @@
+# Keeps the scheduled workflows switched on.
+#
+# GitHub pauses scheduled workflows in public repos after 60 days without a
+# commit, and a paused workflow may refuse on-demand starts too, which would
+# stop the Supabase scheduler too. This workflow has no schedule of its own,
+# so GitHub never pauses it. Supabase starts it once a week
+# (supabase/migrations/20261217000000_keepalive.sql) and it switches the
+# scheduled workflows back on. Switching on a workflow that is already on
+# changes nothing.
+#
+# Run it by hand any time: Actions -> Keep schedules on -> Run workflow.
+
+name: Keep schedules on
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Switch the scheduled workflows on
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for workflow in fetch.yml alerts.yml; do
+            gh api --method PUT "repos/$REPO/actions/workflows/$workflow/enable"
+            state=$(gh api "repos/$REPO/actions/workflows/$workflow" --jq .state)
+            echo "$workflow: $state"
+            [ "$state" = "active" ]
+          done
