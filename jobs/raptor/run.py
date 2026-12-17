@@ -5,8 +5,10 @@ Run it with:  uv run python -m raptor.run
 Each run:
   1. saves clubs, players, gameweeks and fixtures, recording what changed
      for each player since the last run
-  2. saves the standings of every league in FPL_LEAGUE_IDS
-  3. saves squads for everyone being tracked (league members + app users)
+  2. saves the standings of every league in FPL_LEAGUE_IDS, then checks the
+     leagues users asked to follow (follow.py) and saves those that pass
+  3. saves squads for everyone being tracked (members of followed leagues +
+     app users)
      for the current and previous gameweek, until FPL confirms final points
   4. saves every player's points for those gameweeks (captain awards)
   5. logs the run in job_runs, so the app can show when data was last updated
@@ -23,6 +25,7 @@ from datetime import datetime, timezone
 from raptor.changes import TRACKED_FIELDS, diff_players
 from raptor.config import Settings, load_settings
 from raptor.db import Database, SupabaseError
+from raptor.follow import sync_requested_leagues
 from raptor.fpl import (
     FplClient,
     FplUnavailable,
@@ -66,10 +69,19 @@ def sync_static(fpl: FplClient, db: Database, bootstrap: dict, now: str) -> dict
     return {"players": len(players), "changes": len(changes), "fixtures": len(fixtures)}
 
 
-def sync_leagues(fpl: FplClient, db: Database, league_ids: tuple[int, ...], now: str) -> dict:
+def sync_leagues(
+    fpl: FplClient,
+    db: Database,
+    league_ids: tuple[int, ...],
+    now: str,
+    standings_cache: dict[int, dict | None] | None = None,
+) -> dict:
     leagues = members = 0
+    followed: set[int] = set()
     for league_id in league_ids:
         standings = fpl.league_standings(league_id)
+        if standings_cache is not None:
+            standings_cache[league_id] = standings
         if standings is None:
             log.warning("League %s not found; skipping it", league_id)
             continue
@@ -78,13 +90,24 @@ def sync_leagues(fpl: FplClient, db: Database, league_ids: tuple[int, ...], now:
         db.upsert("league_members", member_rows, on_conflict="league_id,team_id")
         leagues += 1
         members += len(member_rows)
+        followed.add(league_id)
         log.info("League %s (%s): %d managers", league_row["name"], league_id, len(member_rows))
-    return {"leagues": leagues, "managers": members}
+    return {"leagues": leagues, "managers": members, "followed": followed}
 
 
-def tracked_team_ids(db: Database) -> set[int]:
-    """Everyone in a followed league, plus everyone who has signed up."""
-    ids = {row["team_id"] for row in db.select("league_members", "team_id")}
+def tracked_team_ids(db: Database, league_ids: set[int] | None = None) -> set[int]:
+    """Everyone in a followed league, plus everyone who has signed up.
+
+    With `league_ids`, only members of those leagues count, so a league that
+    is no longer followed stops costing FPL calls on every run.
+    """
+    if league_ids is None:
+        ids = {row["team_id"] for row in db.select("league_members", "team_id")}
+    elif league_ids:
+        filters = {"league_id": "in.(" + ",".join(str(i) for i in sorted(league_ids)) + ")"}
+        ids = {row["team_id"] for row in db.select("league_members", "team_id", filters)}
+    else:
+        ids = set()
     ids |= {
         row["fpl_team_id"]
         for row in db.select("profiles", "fpl_team_id", {"fpl_team_id": "not.is.null"})
@@ -183,13 +206,17 @@ def run_once(fpl: FplClient, db: Database, settings: Settings) -> str:
     now = utc_now()
     bootstrap = fpl.bootstrap()
     static = sync_static(fpl, db, bootstrap, now)
-    leagues = sync_leagues(fpl, db, settings.league_ids, now)
-    picks = sync_picks(fpl, db, bootstrap, tracked_team_ids(db), now)
+    standings_cache: dict[int, dict | None] = {}
+    leagues = sync_leagues(fpl, db, settings.league_ids, now, standings_cache)
+    requested, requested_note = sync_requested_leagues(fpl, db, set(settings.league_ids), standings_cache, now)
+    followed = leagues["followed"] | requested
+    picks = sync_picks(fpl, db, bootstrap, tracked_team_ids(db, followed), now)
     points = sync_player_points(fpl, db, bootstrap, now)
     return (
         f"players {static['players']} ({static['changes']} changes), "
         f"fixtures {static['fixtures']}, "
         f"leagues {leagues['leagues']} ({leagues['managers']} managers), "
+        f"{requested_note}, "
         + describe_picks(picks, fpl)
         + f", {points}"
     )

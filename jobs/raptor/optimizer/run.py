@@ -7,13 +7,20 @@ squad, works out free transfers, bank, selling prices and unused chips from
 public FPL data, and solves a 4-gameweek plan with the model's expected
 points, placing chips where they're worth it (chips.py). Saves it to
 transfer_plans, alongside the "no transfers" baseline.
+
+Only active users are planned (seen in the last ACTIVE_DAYS days, or with
+notifications on, since deadline reminders include the plan), oldest plan
+first, and new plans stop starting after PLAN_BUDGET_SECONDS so the fetch
+stays inside its 30-minute limit. Anyone left over goes first next run.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import sys
-from datetime import datetime, timezone
+import time
+from datetime import datetime, timedelta, timezone
 
 from raptor.config import load_settings
 from raptor.db import Database, SupabaseError
@@ -27,6 +34,8 @@ from raptor.run import announce, utc_now
 log = logging.getLogger("raptor.plans")
 
 HORIZON = 4
+ACTIVE_DAYS = 14
+DEFAULT_BUDGET_SECONDS = 20 * 60
 JOB_NAME = "plans"
 MIGRATION = "supabase/migrations/20261003000002_transfer_plans.sql"
 
@@ -155,10 +164,55 @@ def describe_first_week(plan: Plan) -> str:
     return chip + moves + (f" (−{4 * first.hits})" if first.hits else "")
 
 
-def run_plans(fpl: FplClient, db: Database, now: datetime) -> str:
-    profiles = db.select("profiles", "user_id,fpl_team_id", {"fpl_team_id": "not.is.null"})
+def _parse_time(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def users_to_plan(db: Database, now: datetime) -> tuple[list[dict], int]:
+    """Active users with a team, those without a plan or with the oldest one first.
+
+    Returns (profiles to plan, number skipped as inactive). A user with no
+    last_seen_at yet (before the migration, or not back since it) counts as
+    active, so nobody loses their plan because of the change itself.
+    """
+    try:
+        profiles = db.select("profiles", "user_id,fpl_team_id,last_seen_at", {"fpl_team_id": "not.is.null"})
+    except SupabaseError as exc:
+        if "last_seen_at" not in str(exc):
+            raise
+        profiles = db.select("profiles", "user_id,fpl_team_id", {"fpl_team_id": "not.is.null"})
+    with_push = {row["user_id"] for row in db.select("push_subscriptions", "user_id")}
+    cutoff = now - timedelta(days=ACTIVE_DAYS)
+
+    def active(profile: dict) -> bool:
+        seen = _parse_time(profile.get("last_seen_at"))
+        return seen is None or seen >= cutoff or profile["user_id"] in with_push
+
+    chosen = [p for p in profiles if active(p)]
+    try:
+        planned_at = {row["user_id"]: row.get("created_at") or "" for row in db.select("transfer_plans", "user_id,created_at")}
+    except SupabaseError:
+        planned_at = {}
+    chosen.sort(key=lambda p: (p["user_id"] in planned_at, planned_at.get(p["user_id"], "")))
+    return chosen, len(profiles) - len(chosen)
+
+
+def budget_seconds() -> float:
+    try:
+        return float(os.environ.get("PLAN_BUDGET_SECONDS", DEFAULT_BUDGET_SECONDS))
+    except ValueError:
+        return DEFAULT_BUDGET_SECONDS
+
+
+def run_plans(fpl: FplClient, db: Database, now: datetime, clock=time.monotonic) -> str:
+    profiles, inactive = users_to_plan(db, now)
     if not profiles:
-        return "no users with a team yet"
+        return "no users with a team yet" if not inactive else f"no active users ({inactive} inactive skipped)"
     bootstrap = fpl.bootstrap()
     current = next((e for e in bootstrap["events"] if e.get("is_current")), None)
     upcoming = sorted(
@@ -172,8 +226,15 @@ def run_plans(fpl: FplClient, db: Database, now: datetime) -> str:
     _, meta = load_model()
 
     done, failed = [], []
-    for profile in profiles:
+    budget, started, seconds = budget_seconds(), clock(), []
+    deferred = 0
+    for index, profile in enumerate(profiles):
+        if clock() - started > budget:
+            deferred = len(profiles) - index
+            log.warning("Time budget of %.0fs used; %d plans wait for the next run", budget, deferred)
+            break
         team = profile["fpl_team_id"]
+        began = clock()
         try:
             chips, ft, money, extras = plan_for_team(fpl, db, team, bootstrap, current["id"], upcoming, xp)
             plan = chips.plan
@@ -207,12 +268,19 @@ def run_plans(fpl: FplClient, db: Database, now: datetime) -> str:
             f"{team}: {describe_first_week(plan)}, +{plan.gain:.1f} over GW{upcoming[0]}-{upcoming[-1]}"
             + (f" ({later})" if later else "")
         )
+        seconds.append(clock() - began)
 
     summary = f"{len(done)} plan{'s' if len(done) != 1 else ''}"
+    if seconds:
+        summary += f" in {sum(seconds):.0f}s ({sum(seconds) / len(seconds):.1f}s each)"
     if done:
         summary += " (" + "; ".join(done[:5]) + ("; …" if len(done) > 5 else "") + ")"
     if failed:
         summary += f"; {len(failed)} failed ({', '.join(failed[:3])})"
+    if deferred:
+        summary += f"; {deferred} deferred to the next run (time budget)"
+    if inactive:
+        summary += f"; {inactive} inactive skipped"
     return summary
 
 

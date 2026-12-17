@@ -22,7 +22,7 @@ FPL-Raptor/
 │   ├── model/               the trained model (xpts.joblib), its metadata, and REPORT.md
 │   └── tests/               pytest, using small made-up FPL responses
 ├── supabase/migrations/     SQL that creates every table and its access rules
-└── .github/workflows/       fetch.yml (every 3 hours), alerts.yml (every 15 minutes), ci.yml (tests + build)
+└── .github/workflows/       fetch.yml (every 3 hours), alerts.yml (every 15 minutes), keepalive.yml (weekly), ci.yml (tests + build)
 ```
 
 Everything runs on free tiers: Vercel (web app), Supabase (database and sign-in), GitHub Actions (scheduled jobs).
@@ -32,7 +32,7 @@ Everything runs on free tiers: Vercel (web app), Supabase (database and sign-in)
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (sign in with GitHub, pick a US East region).
-2. Open **SQL Editor → New query**, paste all of `supabase/migrations/20261003000000_init.sql`, and click **Run**. Then do the same with every later file in `supabase/migrations`, in order (each one is a new query). Today that's `20261003000001_player_gameweeks.sql`, `20261003000002_transfer_plans.sql`, `20261003000003_scout_and_recaps.sql`, `20261003000004_planner_drafts.sql`, `20261003000005_recap_cards.sql` and `20261005000000_schedule_via_supabase.sql` (that last one needs a GitHub token; see step 5).
+2. Open **SQL Editor → New query**, paste all of `supabase/migrations/20261003000000_init.sql`, and click **Run**. Then do the same with every later file in `supabase/migrations`, in order (each one is a new query). Today that's `20261003000001_player_gameweeks.sql`, `20261003000002_transfer_plans.sql`, `20261003000003_scout_and_recaps.sql`, `20261003000004_planner_drafts.sql`, `20261003000005_recap_cards.sql` and `20261005000000_schedule_via_supabase.sql` (that one needs a GitHub token; see step 5), then `20261217000000_keepalive.sql` (step 6).
 3. From **Project Settings → API Keys** (or the **Connect** button), note three values:
    - the project URL, like `https://abcd1234.supabase.co`
    - the **publishable key** (`sb_publishable_...`): for the web app; safe to expose
@@ -50,7 +50,7 @@ Everything runs on free tiers: Vercel (web app), Supabase (database and sign-in)
 2. Go to **Actions → Fetch FPL data → Run workflow**.
 3. When it goes green, open Supabase's **Table Editor**: `players` should have every PL player, and `job_runs` should show a row with status `ok`.
 
-From then on it runs every 3 hours on its own. To follow more leagues, add their ids to `FPL_LEAGUE_IDS` in `.github/workflows/fetch.yml` (comma-separated). A league id is the number in its standings URL.
+From then on it runs every 3 hours on its own. To follow more leagues yourself, add their ids to `FPL_LEAGUE_IDS` in `.github/workflows/fetch.yml` (comma-separated). A league id is the number in its standings URL. Users can also ask Raptor to follow their own mini-leagues from Account (see **Self-serve leagues** below).
 
 ### 3. Vercel (the web app)
 
@@ -92,6 +92,31 @@ select status_code, content, created from net._http_response order by created de
 ```
 
 `status_code` 204 means GitHub queued the run; 401 means the token is wrong or expired; 403 or 404 means it lacks **Actions: Read and write** on this repo.
+
+Put the token's expiry date in your calendar, with a reminder a week before: once it expires, every start request fails with 401.
+
+### 6. Keeping the schedules on
+
+GitHub pauses scheduled workflows in public repos after 60 days without a commit, and a paused workflow may refuse Supabase's start requests too. **Keep schedules on** (`keepalive.yml`) has no schedule, so it's never paused; Supabase starts it every Monday and it switches `fetch.yml` and `alerts.yml` back on.
+
+1. In Supabase's **SQL Editor**, run `supabase/migrations/20261217000000_keepalive.sql` (after step 5).
+2. Run **Actions → Keep schedules on → Run workflow** once and check it goes green.
+
+### 7. Knowing when data stops updating
+
+The home page says "Updates are running late" once the last successful fetch is more than 7 hours old (two missed runs). `/api/status` answers the same question for a monitor: **200** while data is fresh, **503** once it's stale or the database can't be reached, with the time of the last update in the body. It needs no secrets and doesn't depend on GitHub, so it also catches the scheduler itself stopping.
+
+Point any free uptime monitor at `https://<your app>/api/status`, checking every 30–60 minutes and emailing you when the answer isn't 200.
+
+### Self-serve leagues (optional)
+
+Signed-in users can ask Raptor to follow one of their own mini-leagues from **Account → Your mini-leagues**. The app only saves a request; the next fetch (`jobs/raptor/follow.py`) checks it with the secret key and pulls the league in. Limits: 3 requests per user, 20 requested leagues in all (oldest first), 50 managers per league. Leagues in `FPL_LEAGUE_IDS` are always followed and don't count.
+
+1. In Supabase's **SQL Editor**, run `supabase/migrations/20261218000000_followed_leagues.sql` (the requests table, plus `profiles.last_seen_at` for the planner).
+2. Run `supabase/migrations/20261218000001_recaps_members_only.sql`, ideally on a testing project first with two accounts in different leagues: each should see only their own league's recap.
+3. In Vercel, set `SELF_SERVE_LEAGUES=true` (Preview first, then Production) and redeploy.
+
+To turn it off again, set `SELF_SERVE_LEAGUES=false` and redeploy. Leagues already pulled in stay until their requests are removed.
 
 ## Using the app
 
@@ -299,7 +324,8 @@ if the fetch hasn't stored them yet.
 | `recap_reactions` | Reactions to recap cards (one per person per card; only league members can react) | By the app, on the League page |
 | `replan_requests` | Re-plan requests from Build your own: the draft's squad and money, status, and the planner's result (only the owner can see them) | By the app (requests), then the re-plan job |
 | `planner_drafts` | Saved do-it-yourself plans: a list of moves (only the owner can see them) | By the app, from Build your own |
-| `profiles` | Each user's FPL team id and name | By the app, at onboarding |
+| `profiles` | Each user's FPL team id and name, and when they last opened the app (`last_seen_at`, at most daily) | By the app, at onboarding and on visits |
+| `followed_leagues` | Leagues users asked Raptor to follow, with each request's status (only they can see theirs) | By the app (requests), then checked by the fetch |
 | `notification_prefs`, `push_subscriptions` | Which alerts each user wants; their devices | By the app, on the Notifications page |
 | `notifications_sent` | Every alert sent, so none goes out twice | By the alerts job |
 | `job_runs` | One row per fetch, prediction, plan, recap or alerts run, with status and a summary | Every run |
@@ -311,7 +337,7 @@ Things worth knowing about FPL's data:
 - **Positions:** 1 GK, 2 DEF, 3 MID, 4 FWD.
 - Every FPL call lives in `jobs/raptor/fpl.py`, so if the unofficial API changes, that's the one file to fix.
 
-**Who can read what:** football data and job status are readable by anyone with the publishable key. League standings and squads need a signed-in user. Each user can only see and change their own profile and alert settings. The jobs use the secret key, which bypasses these rules.
+**Who can read what:** football data and job status are readable by anyone with the publishable key. League standings and squads need a signed-in user. Recaps and their reactions are visible only to members of that league. Each user can only see and change their own profile and alert settings. The jobs use the secret key, which bypasses these rules.
 
 ## Troubleshooting
 
@@ -323,14 +349,18 @@ Things worth knowing about FPL's data:
 - **Recaps show "failed: ... HTTP 429":** Gemini's free-tier rate limit; the next fetch tries again. **HTTP 400/401/403** usually means the `GEMINI_API_KEY` secret is wrong.
 - **Live says FPL isn't answering:** FPL's API goes quiet for a while around deadlines and while it updates; try again in a minute.
 - **Planner says your first plan appears after the next update:** the plan is made by the scheduled fetch (every 3 hours). Run **Fetch FPL data** by hand to get one now.
-- **League page says none of your leagues are followed:** add the league's id to `FPL_LEAGUE_IDS` in `.github/workflows/fetch.yml`.
+- **League page says none of your leagues are followed:** follow it from **Account → Your mini-leagues** (with `SELF_SERVE_LEAGUES=true`), or add the league's id to `FPL_LEAGUE_IDS` in `.github/workflows/fetch.yml`.
+- **A league request says "Too big", "isn't in this league" or "couldn't find":** those are final; remove the request and add it again once the problem is fixed. "Waiting for a free place" is checked again on every fetch.
+- **Fetch summary says "requested leagues skipped (run …)":** run `supabase/migrations/20261218000000_followed_leagues.sql`.
+- **Plans summary says "N deferred to the next run (time budget)":** planning took longer than `PLAN_BUDGET_SECONDS` (default 20 minutes); those users go first next run. Users not seen for 14 days and without notifications are skipped.
 - **Fetch shows `skipped`:** FPL was down or mid-update (common around deadlines). The next run picks it up.
 - **FPL returns 403 to GitHub Actions:** FPL occasionally blocks cloud servers. Run the job from your laptop to confirm the code works; if the block persists, the fetch can move to another scheduler.
 - **"Account created, but Supabase is waiting for email confirmation":** turn off "Confirm email" (Setup, step 1.4). Accounts created before that can be confirmed by hand in **Authentication → Users**.
 - **"Send a test notification" says tests are temporarily unavailable:** check that `VAPID_PRIVATE_KEY` is set in Vercel (Setup, step 4), then redeploy after correcting it.
 - **Send alerts shows "Push not set up":** add the `VAPID_PRIVATE_KEY` repository secret on GitHub.
 - **No notifications on iPhone:** the app must be opened from the Home Screen icon (not a Safari tab) when you turn notifications on, and notifications must be allowed in Settings → Notifications → FPL Raptor.
-- **Scheduled runs stopped:** GitHub pauses schedules in public repos after 60 days without a commit. Push anything, or re-enable it under Actions.
+- **Scheduled runs stopped:** GitHub pauses schedules in public repos after 60 days without a commit. Run **Keep schedules on** from Actions (or push anything), and check the weekly keepalive is scheduled (Setup, step 6).
+- **Home page says "Updates are running late" or `/api/status` answers 503:** no fetch has succeeded for 7 hours. Check **Actions** for failed or missing **Fetch FPL data** runs, then the `net._http_response` query in Setup, step 5 (401 = the token expired).
 
 ## Navigation and UI review
 
