@@ -1,0 +1,53 @@
+# The light fetch: every 30 minutes, FPL's main data file only (players,
+# prices, flags and news, gameweeks, fixtures), so team news and price
+# changes reach the alerts job within about 45 minutes instead of up to 3
+# hours. It also updates the price watch (jobs/raptor/prices.py).
+#
+# Started by Supabase (supabase/migrations/20261219000000_light_fetch.sql).
+# It has no GitHub schedule, so GitHub never pauses it. It shares the full
+# fetch's concurrency group, so the two never write players at the same time.
+#
+# Run it by hand any time: Actions -> Light fetch (news and prices) -> Run
+# workflow. Tick "Dry run" to try changed code without writing anything.
+
+name: Light fetch (news and prices)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: read everything, write and send nothing, log what would happen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch-fpl
+  cancel-in-progress: false
+
+jobs:
+  fetch-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: jobs
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          working-directory: jobs
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+
+      - name: Fetch players, prices and news
+        run: uv run --no-dev python -m raptor.run --static

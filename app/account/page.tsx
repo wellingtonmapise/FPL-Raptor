@@ -7,6 +7,8 @@ import { AUTH_ERRORS } from "@/lib/auth";
 import InstallHelp from "@/components/InstallHelp";
 import GoogleAuthForm from "@/app/login/GoogleAuthForm";
 import { signOut } from "@/app/login/actions";
+import { selfServeLeaguesEnabled } from "@/lib/leagueFollow";
+import LeaguesSection from "./LeaguesSection";
 
 export const metadata: Metadata = { title: "Account · FPL Raptor" };
 
@@ -32,6 +34,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <GoogleAuthForm linking />
           </> : <p className="text-sm text-muted">You can keep using your current sign-in method.</p>}
       </section>
+      {selfServeLeaguesEnabled() && <LeaguesSection supabase={supabase} userId={user.id} result={typeof params.league === "string" ? params.league : null} />}
       <nav aria-label="Account settings" className="surface flex flex-col divide-y divide-line px-4 sm:px-5">
         <Link href="/onboarding" className="flex min-h-12 items-center justify-between py-3 font-medium">Find or change your team <span aria-hidden="true">→</span></Link>
         <Link href="/notifications" className="flex min-h-12 items-center justify-between py-3 font-medium">Notifications <span aria-hidden="true">→</span></Link>
