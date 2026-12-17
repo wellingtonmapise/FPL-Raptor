@@ -22,7 +22,7 @@ FPL-Raptor/
 │   ├── model/               the trained model (xpts.joblib), its metadata, and REPORT.md
 │   └── tests/               pytest, using small made-up FPL responses
 ├── supabase/migrations/     SQL that creates every table and its access rules
-└── .github/workflows/       fetch.yml (every 3 hours), alerts.yml (every 15 minutes), ci.yml (tests + build)
+└── .github/workflows/       fetch.yml (every 3 hours), alerts.yml (every 15 minutes), keepalive.yml (weekly), ci.yml (tests + build)
 ```
 
 Everything runs on free tiers: Vercel (web app), Supabase (database and sign-in), GitHub Actions (scheduled jobs).
@@ -32,7 +32,7 @@ Everything runs on free tiers: Vercel (web app), Supabase (database and sign-in)
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (sign in with GitHub, pick a US East region).
-2. Open **SQL Editor → New query**, paste all of `supabase/migrations/20261003000000_init.sql`, and click **Run**. Then do the same with every later file in `supabase/migrations`, in order (each one is a new query). Today that's `20261003000001_player_gameweeks.sql`, `20261003000002_transfer_plans.sql`, `20261003000003_scout_and_recaps.sql`, `20261003000004_planner_drafts.sql`, `20261003000005_recap_cards.sql` and `20261005000000_schedule_via_supabase.sql` (that last one needs a GitHub token; see step 5).
+2. Open **SQL Editor → New query**, paste all of `supabase/migrations/20261003000000_init.sql`, and click **Run**. Then do the same with every later file in `supabase/migrations`, in order (each one is a new query). Today that's `20261003000001_player_gameweeks.sql`, `20261003000002_transfer_plans.sql`, `20261003000003_scout_and_recaps.sql`, `20261003000004_planner_drafts.sql`, `20261003000005_recap_cards.sql` and `20261005000000_schedule_via_supabase.sql` (that one needs a GitHub token; see step 5), then `20261217000000_keepalive.sql` (step 6).
 3. From **Project Settings → API Keys** (or the **Connect** button), note three values:
    - the project URL, like `https://abcd1234.supabase.co`
    - the **publishable key** (`sb_publishable_...`): for the web app; safe to expose
@@ -92,6 +92,21 @@ select status_code, content, created from net._http_response order by created de
 ```
 
 `status_code` 204 means GitHub queued the run; 401 means the token is wrong or expired; 403 or 404 means it lacks **Actions: Read and write** on this repo.
+
+Put the token's expiry date in your calendar, with a reminder a week before: once it expires, every start request fails with 401.
+
+### 6. Keeping the schedules on
+
+GitHub pauses scheduled workflows in public repos after 60 days without a commit, and a paused workflow may refuse Supabase's start requests too. **Keep schedules on** (`keepalive.yml`) has no schedule, so it's never paused; Supabase starts it every Monday and it switches `fetch.yml` and `alerts.yml` back on.
+
+1. In Supabase's **SQL Editor**, run `supabase/migrations/20261217000000_keepalive.sql` (after step 5).
+2. Run **Actions → Keep schedules on → Run workflow** once and check it goes green.
+
+### 7. Knowing when data stops updating
+
+The home page says "Updates are running late" once the last successful fetch is more than 7 hours old (two missed runs). `/api/status` answers the same question for a monitor: **200** while data is fresh, **503** once it's stale or the database can't be reached, with the time of the last update in the body. It needs no secrets and doesn't depend on GitHub, so it also catches the scheduler itself stopping.
+
+Point any free uptime monitor at `https://<your app>/api/status`, checking every 30–60 minutes and emailing you when the answer isn't 200.
 
 ## Using the app
 
@@ -314,7 +329,8 @@ Things worth knowing about FPL's data:
 - **"Send a test notification" says tests are temporarily unavailable:** check that `VAPID_PRIVATE_KEY` is set in Vercel (Setup, step 4), then redeploy after correcting it.
 - **Send alerts shows "Push not set up":** add the `VAPID_PRIVATE_KEY` repository secret on GitHub.
 - **No notifications on iPhone:** the app must be opened from the Home Screen icon (not a Safari tab) when you turn notifications on, and notifications must be allowed in Settings → Notifications → FPL Raptor.
-- **Scheduled runs stopped:** GitHub pauses schedules in public repos after 60 days without a commit. Push anything, or re-enable it under Actions.
+- **Scheduled runs stopped:** GitHub pauses schedules in public repos after 60 days without a commit. Run **Keep schedules on** from Actions (or push anything), and check the weekly keepalive is scheduled (Setup, step 6).
+- **Home page says "Updates are running late" or `/api/status` answers 503:** no fetch has succeeded for 7 hours. Check **Actions** for failed or missing **Fetch FPL data** runs, then the `net._http_response` query in Setup, step 5 (401 = the token expired).
 
 ## Navigation and UI review
 
