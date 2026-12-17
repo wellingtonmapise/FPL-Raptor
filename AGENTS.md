@@ -17,6 +17,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Signed-in pages use `lib/supabase/server.ts` (cookie session); public pages use `lib/supabase/public.ts` so they stay static. `proxy.ts` refreshes sessions.
 - Pure data-shaping logic lives in `lib/` with Vitest tests (`lib/*.test.ts`).
 - Checks: `npm run lint && npm test && npm run build` for the app; `cd jobs && uv run pytest` for the jobs.
+- Light fetch: `python -m raptor.run --static` (`fetch-static.yml`, every 30 min via pg_cron, same `fetch-fpl` concurrency group) runs only `sync_static` plus the shadow price watch (`jobs/raptor/prices.py`); job name `fetch-static`.
+- Dry runs: `DRY_RUN=1` makes `Database` log and skip every write and `PushSender` skip sends; workflows expose it as a `dry_run` input on manual runs.
 - Push: `public/sw.js` shows notifications; `jobs/raptor/alerts.py` decides and sends them (every 15 min); the public VAPID key is in `lib/pushConfig.ts`, the private key only in secrets.
 - Scheduling: Supabase pg_cron calls GitHub's workflow_dispatch for `alerts.yml` (every 15 min) and `fetch.yml` (every 3 h) via `private.dispatch_workflow`, with a fine-grained token in Vault (`github_dispatch_token`); GitHub's own cron is only a backup because it runs hours late. Keep both workflows dispatchable and in their concurrency groups.
 - League maths (awards, captains, ownership, rival) lives in `lib/league.ts`; the alerts job has a small Python twin for league pushes.

@@ -1,6 +1,11 @@
 """The scheduled fetch: FPL -> Supabase.
 
 Run it with:  uv run python -m raptor.run
+The light fetch: uv run python -m raptor.run --static
+
+The light fetch (every 30 minutes, fetch-static.yml) does only step 1, so team
+news and price changes reach the alerts job quickly; it's logged in job_runs
+as "fetch-static", separately from the full fetch.
 
 Each run:
   1. saves clubs, players, gameweeks and fixtures, recording what changed
@@ -23,6 +28,7 @@ from datetime import datetime, timezone
 from raptor.changes import TRACKED_FIELDS, diff_players
 from raptor.config import Settings, load_settings
 from raptor.db import Database, SupabaseError
+from raptor.prices import watch_prices
 from raptor.fpl import (
     FplClient,
     FplUnavailable,
@@ -39,6 +45,7 @@ from raptor.fpl import (
 log = logging.getLogger("raptor")
 
 JOB_NAME = "fetch"
+STATIC_JOB_NAME = "fetch-static"
 
 
 def utc_now() -> str:
@@ -195,6 +202,15 @@ def run_once(fpl: FplClient, db: Database, settings: Settings) -> str:
     )
 
 
+def run_static(fpl: FplClient, db: Database) -> str:
+    """The light fetch: clubs, players (and their changes), gameweeks, fixtures."""
+    now = utc_now()
+    bootstrap = fpl.bootstrap()
+    static = sync_static(fpl, db, bootstrap, now)
+    summary = f"players {static['players']} ({static['changes']} changes), fixtures {static['fixtures']}"
+    return summary + ", " + watch_prices(db, bootstrap, now)
+
+
 def announce(level: str, title: str, message: str) -> None:
     """Show a message on the GitHub Actions run page (no-op elsewhere)."""
     if os.environ.get("GITHUB_ACTIONS") == "true":
@@ -202,16 +218,19 @@ def announce(level: str, title: str, message: str) -> None:
         print(f"::{level} title={title}::{escaped}", flush=True)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    static_only = "--static" in (sys.argv[1:] if argv is None else argv)
     settings = load_settings()
-    db = Database(settings.supabase_url, settings.supabase_secret_key)
+    db = Database(settings.supabase_url, settings.supabase_secret_key, dry_run=settings.dry_run)
     fpl = FplClient()
+    if settings.dry_run:
+        log.info("DRY RUN: reading everything, writing nothing")
 
-    run = db.insert("job_runs", [{"job": JOB_NAME}], returning=True)[0]
+    run = db.insert("job_runs", [{"job": STATIC_JOB_NAME if static_only else JOB_NAME}], returning=True)[0]
     run_filter = {"id": f"eq.{run['id']}"}
     try:
-        summary = run_once(fpl, db, settings)
+        summary = run_static(fpl, db) if static_only else run_once(fpl, db, settings)
     except FplUnavailable as exc:
         log.warning("FPL unavailable, skipping this run: %s", exc)
         announce("warning", "FPL unavailable, run skipped", str(exc))
