@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ordinal } from "@/lib/league";
+import { selfServeLeaguesEnabled } from "@/lib/leagueFollow";
 import { leagueHref, leagueView, type FollowedLeague } from "@/lib/leagueView";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 
@@ -35,7 +36,11 @@ export default async function LeaguesPage({ searchParams }: PageProps<"/league">
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
       <header><h1 className="page-title">Your leagues</h1><p className="mt-1 text-sm text-muted">Standings, rivals and the latest recaps.</p></header>
       {leagues.length === 0 ? (
-        <section className="surface p-5"><h2 className="section-title">No followed leagues yet</h2><p className="mt-2 text-sm leading-relaxed text-muted">Your linked team isn’t in a league followed by Raptor. Ask the app’s owner to follow your league, or check that you linked the right team.</p><Link href="/account" className="text-link mt-3 inline-flex min-h-11 items-center text-sm">Check linked team</Link></section>
+        selfServeLeaguesEnabled() ? (
+          <section className="surface p-5"><h2 className="section-title">No followed leagues yet</h2><p className="mt-2 text-sm leading-relaxed text-muted">Your linked team isn’t in a league followed by Raptor yet. Pick one of your mini-leagues on Account and Raptor pulls it in at the next update.</p><Link href="/account#leagues" className="text-link mt-3 inline-flex min-h-11 items-center text-sm">Follow a mini-league</Link></section>
+        ) : (
+          <section className="surface p-5"><h2 className="section-title">No followed leagues yet</h2><p className="mt-2 text-sm leading-relaxed text-muted">Your linked team isn’t in a league followed by Raptor. Ask the app’s owner to follow your league, or check that you linked the right team.</p><Link href="/account" className="text-link mt-3 inline-flex min-h-11 items-center text-sm">Check linked team</Link></section>
+        )
       ) : (
         <ul className="surface divide-y divide-line">
           {leagues.map((l) => (
