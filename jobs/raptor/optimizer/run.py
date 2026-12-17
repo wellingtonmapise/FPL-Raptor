@@ -19,7 +19,7 @@ from raptor.config import load_settings
 from raptor.db import Database, SupabaseError
 from raptor.fpl import FplClient, FplUnavailable
 from raptor.model.predict import load_model
-from raptor.optimizer.chips import ChipOption, ChipPlan, available_chips, chip_windows, plan_with_chips
+from raptor.optimizer.chips import ChipCopy, ChipOption, ChipPlan, available_chips, chip_windows, plan_with_chips
 from raptor.optimizer.inputs import bank, free_transfers, purchase_prices, selling_price
 from raptor.optimizer.solve import CHIP_LABELS, Plan, Player, candidate_pool
 from raptor.run import announce, utc_now
@@ -105,19 +105,9 @@ def plan_for_team(fpl: FplClient, db: Database, team_id: int, bootstrap: dict, c
         raise ValueError(f"couldn't load a full squad for team {team_id}")
     elements = {e["id"]: e for e in bootstrap["elements"]}
     paid = purchase_prices(squad, transfers, elements)
-    players = [
-        Player(
-            id=e["id"],
-            name=e["web_name"],
-            team=e["team"],
-            position=e["element_type"],
-            price=e["now_cost"],
-            sell=selling_price(paid[e["id"]], e["now_cost"]) if e["id"] in squad and e["id"] in paid else e["now_cost"],
-        )
-        for e in bootstrap["elements"]
-    ]
+    sell = {i: selling_price(paid[i], elements[i]["now_cost"]) for i in squad if i in paid and i in elements}
+    players = players_from_bootstrap(bootstrap, sell)
     ft, money = free_transfers(history), bank(history)
-    pool = candidate_pool(players, squad, xp, gameweeks)
     windows = chip_windows(bootstrap)
     chips = available_chips(history, windows, gameweeks)
     # For the do-it-yourself planner: the squad's selling prices and every chip still unused.
@@ -128,7 +118,30 @@ def plan_for_team(fpl: FplClient, db: Database, team_id: int, bootstrap: dict, c
             for c in available_chips(history, windows, list(range(gameweeks[0], 39)))
         ],
     }
-    return plan_with_chips(pool, squad, xp, gameweeks, money, ft, chips), ft, money, extras
+    return plan_from_inputs(players, squad, xp, gameweeks, money, ft, chips), ft, money, extras
+
+
+def players_from_bootstrap(bootstrap: dict, sell: dict[int, int]) -> list[Player]:
+    """Every player at today's price, with the selling price for those in your squad (today's if unknown)."""
+    return [
+        Player(
+            id=e["id"],
+            name=e["web_name"],
+            team=e["team"],
+            position=e["element_type"],
+            price=e["now_cost"],
+            sell=sell.get(e["id"], e["now_cost"]),
+        )
+        for e in bootstrap["elements"]
+    ]
+
+
+def plan_from_inputs(players: list[Player], squad: set[int], xp: dict[tuple[int, int], float], gameweeks: list[int],
+                     money: int, ft: int, chips: list[ChipCopy]) -> ChipPlan:
+    """The plan from a squad, bank, free transfers and unused chips: shared by the
+    scheduled planner and the on-demand re-plan (replan.py), so both always agree."""
+    pool = candidate_pool(players, squad, xp, gameweeks)
+    return plan_with_chips(pool, squad, xp, gameweeks, money, ft, chips)
 
 
 def describe_first_week(plan: Plan) -> str:

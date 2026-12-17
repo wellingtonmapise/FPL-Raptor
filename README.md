@@ -203,6 +203,21 @@ picks (about 70), which solves in a second or two per plan. My gameweek shows th
 Limits: it plans from your squad at the last deadline (FPL doesn't share transfers until the next
 deadline passes), and it is only as good as the model's predictions.
 
+**Re-plan from a draft (optional).** If you've already made transfers this gameweek, enter them in
+**Build your own**, then **Draft actions → Re-plan from this draft**. The app saves the squad, bank,
+free transfers and chips your draft leaves you with in `replan_requests`; a database trigger starts
+`replan.yml` with the request's id; `raptor.optimizer.replan` checks it (a legal squad, sane money,
+chips FPL says you still have, the next deadline) and solves with exactly the scheduled planner's code
+(`plan_from_inputs`), writing the result back. The app checks every few seconds and offers to load it.
+Limits: one at a time, 10 a day per user. To switch it on:
+
+1. In Supabase's **SQL Editor**, run `supabase/migrations/20261220000000_replan_requests.sql` (after
+   the scheduler migration, which stores the GitHub token).
+2. In Vercel, set `REPLAN_ENABLED=true` (Preview first) and redeploy.
+
+A request that never starts (an expired token, say) stays `pending`; after 10 minutes the user can ask
+again.
+
 ## The season backtest
 
 `raptor.backtest.season` replays a whole past season with a bot making every decision exactly as
@@ -282,6 +297,7 @@ if the fetch hasn't stored them yet.
 | `player_stats` | Season and last-six-gameweek stats and the model's next 1 and 5 gameweeks, for Scout | After every fetch, by the prediction job |
 | `recaps` | Each league's recap per gameweek: headline, award cards with captions, write-up | Once per gameweek, after its points are final |
 | `recap_reactions` | Reactions to recap cards (one per person per card; only league members can react) | By the app, on the League page |
+| `replan_requests` | Re-plan requests from Build your own: the draft's squad and money, status, and the planner's result (only the owner can see them) | By the app (requests), then the re-plan job |
 | `planner_drafts` | Saved do-it-yourself plans: a list of moves (only the owner can see them) | By the app, from Build your own |
 | `profiles` | Each user's FPL team id and name | By the app, at onboarding |
 | `notification_prefs`, `push_subscriptions` | Which alerts each user wants; their devices | By the app, on the Notifications page |

@@ -95,3 +95,93 @@ def test_plans_skip_politely_before_the_migration(fake_db):
 
 def test_no_users(fake_db):
     assert run_plans(FakeFpl({"events": [], "elements": []}), fake_db, NOW) == "no users with a team yet"
+
+
+# --- re-plan on demand ------------------------------------------------------------
+
+from raptor.optimizer.replan import ReplanError, check_inputs, run_replan  # noqa: E402
+
+
+def replan_request(fake_db, inputs, from_gameweek=6, status="pending"):
+    fake_db.rows("replan_requests").append(
+        {"id": 7, "user_id": "u1", "from_gameweek": from_gameweek, "inputs": inputs, "status": status}
+    )
+
+
+def scheduled_inputs(fake_db):
+    """What the app would send for an unchanged squad: the scheduled plan's own inputs."""
+    row = fake_db.rows("transfer_plans")[0]
+    return {
+        "squad": row["plan"]["squad"],
+        "bank": row["bank"],
+        "free_transfers": row["free_transfers"],
+        "chips_left": [c["chip"] for c in row["plan"]["chips_left"]],
+    }
+
+
+def test_replan_from_the_same_inputs_gives_the_scheduled_plan(fake_db):
+    fpl, _ = seeded(fake_db)
+    run_plans(fpl, fake_db, NOW)
+    replan_request(fake_db, scheduled_inputs(fake_db))
+
+    assert run_replan(fpl, fake_db, 7, NOW).startswith("request 7: +")
+    request = fake_db.rows("replan_requests")[0]
+    scheduled = fake_db.rows("transfer_plans")[0]
+    assert request["status"] == "done"
+    assert request["result"]["plan"]["weeks"] == scheduled["plan"]["weeks"]
+    assert request["result"]["expected_points"] == scheduled["expected_points"]
+    assert len(fake_db.rows("transfer_plans")) == 1  # the scheduled plan is left alone
+
+
+def test_replan_uses_only_chips_the_draft_still_has(fake_db):
+    fpl, _ = seeded(fake_db)
+    run_plans(fpl, fake_db, NOW)
+    inputs = scheduled_inputs(fake_db)
+    inputs["chips_left"] = []
+    replan_request(fake_db, inputs)
+    run_replan(fpl, fake_db, 7, NOW)
+    weeks = fake_db.rows("replan_requests")[0]["result"]["plan"]["weeks"]
+    assert all(w["chip"] is None for w in weeks)
+
+
+def test_replan_refuses_a_request_after_the_deadline(fake_db):
+    fpl, _ = seeded(fake_db)
+    run_plans(fpl, fake_db, NOW)
+    replan_request(fake_db, scheduled_inputs(fake_db), from_gameweek=5)
+    assert "deadline has passed" in run_replan(fpl, fake_db, 7, NOW)
+    request = fake_db.rows("replan_requests")[0]
+    assert request["status"] == "failed" and "Open Build your own again" in request["error"]
+
+
+def test_replan_runs_each_request_once(fake_db):
+    fpl, _ = seeded(fake_db)
+    replan_request(fake_db, {}, status="done")
+    assert run_replan(fpl, fake_db, 7, NOW) == "request 7 already done"
+    assert run_replan(fpl, fake_db, 8, NOW) == "request 8 not found"
+
+
+def test_check_inputs_refuses_illegal_squads():
+    bootstrap, picks, _, _ = build()
+    elements = {e["id"]: e for e in bootstrap["elements"]}
+    squad = [p["player_id"] for p in picks]
+    good = {"squad": [{"id": i, "sell": 50} for i in squad], "bank": 5, "free_transfers": 1, "chips_left": ["3xc"]}
+    assert check_inputs(good, elements)[2:] == (5, 1, {"3xc"})
+
+    def refused(**changes):
+        bad = {**good, **changes}
+        try:
+            check_inputs(bad, elements)
+        except ReplanError as exc:
+            return str(exc)
+        return None
+
+    assert "15 different" in refused(squad=good["squad"][:14])
+    assert "15 different" in refused(squad=good["squad"][:14] + good["squad"][:1])
+    gk = next(e["id"] for e in bootstrap["elements"] if e["element_type"] == 1 and e["id"] not in squad)
+    fwd = next(i for i in squad if elements[i]["element_type"] == 4)
+    swapped = [{"id": gk if i == fwd else i, "sell": 50} for i in squad]
+    assert "2 goalkeepers" in refused(squad=swapped)
+    assert "don't add up" in refused(bank=-1)
+    assert "don't add up" in refused(free_transfers=9)
+    assert "couldn't be read" in refused(bank="lots")
+    assert "aren't in FPL" in refused(squad=[{"id": 99999, "sell": 50}] + good["squad"][1:])
