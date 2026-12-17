@@ -11,7 +11,10 @@ import { createClient, currentUserId } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
 
-const PER_HOUR = 40; // questions per user per hour, per server instance (a soft guard for the free tier)
+// 40 questions per user per hour. The database function use_ask_allowance()
+// counts them across every server; this in-memory count is a cheap first guard,
+// and the only one until the migration that adds the function has run.
+const PER_HOUR = 40;
 const asked = new Map<string, number[]>();
 
 function allowed(userId: string, now: number): boolean {
@@ -40,9 +43,10 @@ export async function POST(request: Request) {
   }
   const history = cleanHistory((body as { messages?: unknown })?.messages);
   if (!history.ok) return json({ type: "error", error: history.error, code: "failed" }, 400);
-  if (!allowed(userId, Date.now())) {
-    return json({ type: "error", error: "That's a lot of questions for one hour. Give Raptor a breather and try again soon.", code: "busy" }, 429);
-  }
+  const busy = () => json({ type: "error", error: "That's a lot of questions for one hour. Give Raptor a breather and try again soon.", code: "busy" }, 429);
+  if (!allowed(userId, Date.now())) return busy();
+  const { data: allowance, error: allowanceError } = await supabase.rpc("use_ask_allowance");
+  if (!allowanceError && allowance === false) return busy();
 
   const loaded = await loadAskContext(supabase, userId);
   if (!loaded.ok) return json({ type: "error", error: loaded.reason, code: "no_team" }, 409);
