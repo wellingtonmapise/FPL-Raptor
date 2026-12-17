@@ -9,6 +9,13 @@
         weeks where the dataset recorded it (it's missing for most of 2025/26)
 3. Retrains on all four seasons and saves the model to jobs/model/, with a
    metadata file and a Markdown report of the results.
+
+    uv run python -m raptor.model.train --minutes
+
+does the same for the two-part model (model/minutes.py: chance of playing x
+points if he plays), compared side by side with the single model, and saves
+it to jobs/model/candidate/: the prediction job then runs it in shadow
+(predictions_shadow) until it's moved into jobs/model/.
 """
 
 from __future__ import annotations
@@ -129,6 +136,8 @@ def backtest(df: pd.DataFrame, season: str, from_gw: int):
 
 
 def main() -> int:
+    if "--minutes" in sys.argv[1:]:
+        return main_minutes()
     print("Loading history and building features…", flush=True)
     rows, fixtures = load_history()
     df = build_features(rows, fixtures)
@@ -236,6 +245,104 @@ Regenerate with `uv run python -m raptor.model.train`.
 """
     )
     print(f"Saved {MODEL_PATH.name} ({MODEL_PATH.stat().st_size / 1024:.0f} KB), {META_PATH.name}, {REPORT_PATH.name}")
+    return 0
+
+
+def main_minutes() -> int:
+    """Train the two-part model as a candidate, with the single model alongside for comparison."""
+    from raptor.model.minutes import MinutesModel
+
+    out_dir = MODEL_DIR / "candidate"
+    print("Loading history and building features…", flush=True)
+    rows, fixtures = load_history()
+    df = build_features(rows, fixtures)
+    df = df[df["points"].notna()].reset_index(drop=True)
+
+    def both(season: str, from_gw: int):
+        before = (df["season"] < season) | ((df["season"] == season) & (df["gameweek"] < from_gw))
+        test = df[(df["season"] == season) & (df["gameweek"] >= from_gw)].copy()
+        cols = [f for f in FEATURES if df.loc[before, f].notna().any()]
+        single = make_model(features=cols).fit(df.loc[before, cols], df.loc[before, "points"])
+        two = MinutesModel(features=cols).fit(df.loc[before, cols], df.loc[before, "points"], df.loc[before, "minutes"])
+        test["single"] = np.clip(single.predict(test[cols]), 0, None)
+        test["minutes_model"] = two.predict(test[cols])
+        test["form"] = test["points_l6"]
+        return two, test, per_gameweek(test, ["single", "minutes_model", "form"])
+
+    two, test_a, gw_a = both(TEST_SEASON, TEST_FROM_GW)
+    labels = {"Two-part model": "minutes_model", "Single model (live)": "single", "Form (last 6)": "form"}
+    results_a = evaluate(gw_a, labels)
+    print(results_a.to_string(index=False), flush=True)
+    _, test_b, gw_b = both(XP_SEASON, XP_FROM_GW)
+    results_b_all = evaluate(gw_b, {k: v for k, v in labels.items() if v != "form"})
+    gw_b = gw_b.merge(fpl_forecasts(df, XP_SEASON), on=["gameweek", "element"], how="inner")
+    xp_weeks = sorted(gw_b["gameweek"].unique())
+    results_b = evaluate(gw_b, {"Two-part model": "minutes_model", "Single model (live)": "single", "FPL's xP": "fpl_forecast"})
+    print(results_b.to_string(index=False), flush=True)
+
+    played = test_a["minutes"] > 0
+    p_play = two.play_probability(test_a[two.features])
+    from sklearn.metrics import brier_score_loss, roc_auc_score
+
+    auc, brier = roc_auc_score(played, p_play), brier_score_loss(played, p_play)
+
+    print("Retraining on all seasons…", flush=True)
+    final = MinutesModel(features=FEATURES, iterations=(two.play.n_iter_, two.points.n_iter_))
+    final.fit(df[FEATURES], df["points"], df["minutes"])
+
+    version = f"minutes-{date.today().isoformat()}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(final, out_dir / "xpts.joblib", compress=3)
+    (out_dir / "xpts.json").write_text(
+        json.dumps(
+            {
+                "version": version,
+                "kind": "minutes",
+                "features": FEATURES,
+                "trained_on": SEASONS,
+                "rows": int(len(df)),
+                "iterations": {"play": int(final.play.n_iter_), "points": int(final.points.n_iter_)},
+                "sklearn": sklearn.__version__,
+                "backtests": {"A": [TEST_SEASON, TEST_FROM_GW], "B": [XP_SEASON, XP_FROM_GW]},
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    (out_dir / "REPORT.md").write_text(
+        f"""# Candidate: the two-part model
+
+Model `{version}` (`jobs/raptor/model/minutes.py`): a classifier for the chance a player plays in a
+fixture at all, times a regressor for his points when he does (trained only on fixtures he played).
+Same features, history and settings as the live single model. While it sits in
+`jobs/model/candidate/`, every prediction run also writes its predictions to `predictions_shadow`
+for the live comparison (`python -m raptor.model.shadow`); nothing in the app uses it.
+
+Measured exactly like the live model's report (`jobs/model/REPORT.md`): each backtest trains only on
+matches before the test weeks.
+
+## A. {TEST_SEASON} GW{TEST_FROM_GW}-38 ({len(test_a):,} player-fixtures)
+
+{to_markdown(results_a)}
+
+How well it tells who will play: AUC {auc:.3f}, Brier score {brier:.3f} (on the same fixtures).
+
+## B. {XP_SEASON} GW{XP_FROM_GW}-38, every week
+
+{to_markdown(results_b_all)}
+
+## B, on the {len(xp_weeks)} weeks with FPL's xP
+
+{to_markdown(results_b)}
+
+## Season replays
+
+See `jobs/backtest/REPORT.md` for the bot's season totals with each model (the `minutes` runs).
+
+Regenerate with `uv run python -m raptor.model.train --minutes`.
+"""
+    )
+    print(f"Saved {out_dir}/xpts.joblib, xpts.json, REPORT.md")
     return 0
 
 

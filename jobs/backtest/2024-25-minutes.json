@@ -1,0 +1,1266 @@
+{
+ "season": "2024-25",
+ "chips": true,
+ "model": "minutes",
+ "settings": {
+  "discount": 0.85,
+  "bench_weight": 0.1,
+  "transfer_penalty": 1.0,
+  "hit_margin": 2.0,
+  "time_limit": 20
+ },
+ "thresholds": {
+  "wildcard": 18.0,
+  "freehit": 15.0,
+  "bboost": 15.0,
+  "3xc": 13.5
+ },
+ "total": 2184,
+ "weeks": [
+  {
+   "gameweek": 1,
+   "chip": null,
+   "transfers": [
+    [
+     "",
+     "Becker"
+    ],
+    [
+     "",
+     "Benda"
+    ],
+    [
+     "",
+     "Alexander-Arnold"
+    ],
+    [
+     "",
+     "White"
+    ],
+    [
+     "",
+     "Stones"
+    ],
+    [
+     "",
+     "Porro"
+    ],
+    [
+     "",
+     "Mbabu"
+    ],
+    [
+     "",
+     "Silva"
+    ],
+    [
+     "",
+     "Gordon"
+    ],
+    [
+     "",
+     "Silva"
+    ],
+    [
+     "",
+     "Barnes"
+    ],
+    [
+     "",
+     "Moura"
+    ],
+    [
+     "",
+     "Haaland"
+    ],
+    [
+     "",
+     "Mateta"
+    ],
+    [
+     "",
+     "Morais"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 14,
+   "points": 66,
+   "bench_points": 0,
+   "expected": 38.03,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 1000,
+   "chip_gains": {},
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 2,
+   "chip": "wildcard",
+   "transfers": [
+    [
+     "Becker",
+     "Steele"
+    ],
+    [
+     "Stones",
+     "Gu\u00e9hi"
+    ],
+    [
+     "Porro",
+     "Lewis"
+    ],
+    [
+     "Gordon",
+     "Fernandes"
+    ],
+    [
+     "Silva",
+     "D\u00edaz"
+    ],
+    [
+     "Barnes",
+     "Eze"
+    ],
+    [
+     "Moura",
+     "Doku"
+    ],
+    [
+     "Mateta",
+     "Solanke-Mitchell"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 34,
+   "points": 77,
+   "bench_points": 0,
+   "expected": 71.94,
+   "autosubs": [
+    [
+     "Solanke-Mitchell",
+     "Lewis"
+    ]
+   ],
+   "bank": 5,
+   "team_value": 1000,
+   "chip_gains": {
+    "wildcard": 32.16,
+    "freehit": 8.75,
+    "bboost": 6.79,
+    "3xc": 7.85
+   },
+   "best_captain_points": 34
+  },
+  {
+   "gameweek": 3,
+   "chip": null,
+   "transfers": [
+    [
+     "Fernandes",
+     "Palmer"
+    ],
+    [
+     "Solanke-Mitchell",
+     "Jesus"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Palmer",
+   "captain_points": 12,
+   "points": 81,
+   "bench_points": 2,
+   "expected": 59.83,
+   "autosubs": [],
+   "bank": 2,
+   "team_value": 998,
+   "chip_gains": {
+    "freehit": 12.5,
+    "bboost": 1.48,
+    "3xc": 8.65
+   },
+   "best_captain_points": 34
+  },
+  {
+   "gameweek": 4,
+   "chip": null,
+   "transfers": [
+    [
+     "Doku",
+     "Kaoru"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 47,
+   "bench_points": 0,
+   "expected": 61.21,
+   "autosubs": [
+    [
+     "Jesus",
+     "Gu\u00e9hi"
+    ]
+   ],
+   "bank": 0,
+   "team_value": 1001,
+   "chip_gains": {
+    "freehit": 7.88,
+    "bboost": 2.96,
+    "3xc": 8.85
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 5,
+   "chip": null,
+   "transfers": [
+    [
+     "D\u00edaz",
+     "Gibbs-White"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 18,
+   "points": 52,
+   "bench_points": 0,
+   "expected": 42.45,
+   "autosubs": [],
+   "bank": 12,
+   "team_value": 1001,
+   "chip_gains": {
+    "freehit": 12.5,
+    "bboost": 6.23,
+    "3xc": 4.98
+   },
+   "best_captain_points": 22
+  },
+  {
+   "gameweek": 6,
+   "chip": "3xc",
+   "transfers": [
+    [
+     "Steele",
+     "Romero"
+    ],
+    [
+     "White",
+     "Ngoyo"
+    ],
+    [
+     "Silva",
+     "Heung-min"
+    ]
+   ],
+   "hits": 2,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 75,
+   "points": 88,
+   "bench_points": 0,
+   "expected": 63.3,
+   "autosubs": [
+    [
+     "Heung-min",
+     "Lewis"
+    ]
+   ],
+   "bank": 1,
+   "team_value": 998,
+   "chip_gains": {
+    "freehit": 14.13,
+    "bboost": 5.91,
+    "3xc": 15.36
+   },
+   "best_captain_points": 75
+  },
+  {
+   "gameweek": 7,
+   "chip": null,
+   "transfers": [
+    [
+     "Gibbs-White",
+     "McNeil"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 12,
+   "points": 47,
+   "bench_points": 0,
+   "expected": 56.86,
+   "autosubs": [
+    [
+     "Heung-min",
+     "Gu\u00e9hi"
+    ]
+   ],
+   "bank": 8,
+   "team_value": 995,
+   "chip_gains": {
+    "freehit": 14.23,
+    "bboost": 9.78
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 8,
+   "chip": null,
+   "transfers": [
+    [
+     "Heung-min",
+     "Salah"
+    ],
+    [
+     "Eze",
+     "Saka"
+    ],
+    [
+     "Kaoru",
+     "Mbeumo"
+    ],
+    [
+     "Haaland",
+     "Havertz"
+    ]
+   ],
+   "hits": 3,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 24,
+   "points": 38,
+   "bench_points": 0,
+   "expected": 71.84,
+   "autosubs": [],
+   "bank": 7,
+   "team_value": 995,
+   "chip_gains": {
+    "freehit": 6.3,
+    "bboost": 2.09
+   },
+   "best_captain_points": 24
+  },
+  {
+   "gameweek": 9,
+   "chip": null,
+   "transfers": [
+    [
+     "Morais",
+     "Jim\u00e9nez"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 20,
+   "points": 75,
+   "bench_points": 2,
+   "expected": 57.81,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 993,
+   "chip_gains": {
+    "freehit": 12.6,
+    "bboost": 1.69
+   },
+   "best_captain_points": 30
+  },
+  {
+   "gameweek": 10,
+   "chip": null,
+   "transfers": [
+    [
+     "Havertz",
+     "Cunha"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 18,
+   "points": 46,
+   "bench_points": 0,
+   "expected": 57.85,
+   "autosubs": [],
+   "bank": 15,
+   "team_value": 995,
+   "chip_gains": {
+    "freehit": 8.28,
+    "bboost": 2.56
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 11,
+   "chip": null,
+   "transfers": [
+    [
+     "Saka",
+     "Johnson"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 4,
+   "points": 47,
+   "bench_points": 11,
+   "expected": 54.3,
+   "autosubs": [
+    [
+     "McNeil",
+     "Ngoyo"
+    ]
+   ],
+   "bank": 49,
+   "team_value": 999,
+   "chip_gains": {
+    "freehit": 10.33,
+    "bboost": 4.53
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 12,
+   "chip": null,
+   "transfers": [
+    [
+     "McNeil",
+     "Fernandes"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Cunha",
+   "captain_points": 32,
+   "points": 69,
+   "bench_points": 6,
+   "expected": 52.99,
+   "autosubs": [
+    [
+     "Alexander-Arnold",
+     "Gu\u00e9hi"
+    ]
+   ],
+   "bank": 21,
+   "team_value": 997,
+   "chip_gains": {
+    "freehit": 11.54,
+    "bboost": 5.29
+   },
+   "best_captain_points": 32
+  },
+  {
+   "gameweek": 13,
+   "chip": null,
+   "transfers": [
+    [
+     "Alexander-Arnold",
+     "Magalh\u00e3es"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 26,
+   "points": 79,
+   "bench_points": 3,
+   "expected": 60.43,
+   "autosubs": [],
+   "bank": 28,
+   "team_value": 999,
+   "chip_gains": {
+    "freehit": 5.35,
+    "bboost": 5.15
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 14,
+   "chip": null,
+   "transfers": [
+    [
+     "Benda",
+     "Arrizabalaga"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Cunha",
+   "captain_points": 4,
+   "points": 39,
+   "bench_points": 20,
+   "expected": 57.12,
+   "autosubs": [
+    [
+     "Magalh\u00e3es",
+     "Ngoyo"
+    ]
+   ],
+   "bank": 23,
+   "team_value": 1000,
+   "chip_gains": {
+    "freehit": 9.33,
+    "bboost": 9.76
+   },
+   "best_captain_points": 14
+  },
+  {
+   "gameweek": 15,
+   "chip": null,
+   "transfers": [
+    [
+     "Jim\u00e9nez",
+     "Barbosa"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Fernandes",
+   "captain_points": 18,
+   "points": 74,
+   "bench_points": 6,
+   "expected": 48.81,
+   "autosubs": [],
+   "bank": 17,
+   "team_value": 999,
+   "chip_gains": {
+    "freehit": 8.31,
+    "bboost": 4.72
+   },
+   "best_captain_points": 36
+  },
+  {
+   "gameweek": 16,
+   "chip": null,
+   "transfers": [
+    [
+     "Magalh\u00e3es",
+     "Saliba"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 6,
+   "points": 48,
+   "bench_points": 4,
+   "expected": 69.0,
+   "autosubs": [
+    [
+     "Lewis",
+     "Ngoyo"
+    ]
+   ],
+   "bank": 17,
+   "team_value": 998,
+   "chip_gains": {
+    "freehit": 7.98,
+    "bboost": 7.19
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 17,
+   "chip": null,
+   "transfers": [
+    [
+     "Salah",
+     "Saka"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Fernandes",
+   "captain_points": 4,
+   "points": 28,
+   "bench_points": 13,
+   "expected": 56.13,
+   "autosubs": [],
+   "bank": 41,
+   "team_value": 998,
+   "chip_gains": {
+    "freehit": 9.86,
+    "bboost": 6.2
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 18,
+   "chip": null,
+   "transfers": [
+    [
+     "Barbosa",
+     "Isak"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 20,
+   "points": 69,
+   "bench_points": 3,
+   "expected": 55.77,
+   "autosubs": [
+    [
+     "Saka",
+     "Johnson"
+    ]
+   ],
+   "bank": 11,
+   "team_value": 994,
+   "chip_gains": {
+    "freehit": 9.35,
+    "bboost": 6.93
+   },
+   "best_captain_points": 24
+  },
+  {
+   "gameweek": 19,
+   "chip": null,
+   "transfers": [
+    [
+     "Saka",
+     "Murphy"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Isak",
+   "captain_points": 14,
+   "points": 56,
+   "bench_points": 2,
+   "expected": 51.49,
+   "autosubs": [
+    [
+     "Gu\u00e9hi",
+     "Lewis"
+    ],
+    [
+     "Fernandes",
+     "Jesus"
+    ]
+   ],
+   "bank": 64,
+   "team_value": 993,
+   "chip_gains": {
+    "freehit": 11.41,
+    "bboost": 9.68
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 20,
+   "chip": "wildcard",
+   "transfers": [
+    [
+     "Arrizabalaga",
+     "D\u00fabravka"
+    ],
+    [
+     "Lewis",
+     "Alexander-Arnold"
+    ],
+    [
+     "Gu\u00e9hi",
+     "Mitchell"
+    ],
+    [
+     "Mbabu",
+     "Huijsen"
+    ],
+    [
+     "Fernandes",
+     "Salah"
+    ],
+    [
+     "Johnson",
+     "Oliveira"
+    ],
+    [
+     "Isak",
+     "Mateta"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 14,
+   "points": 84,
+   "bench_points": 13,
+   "expected": 61.74,
+   "autosubs": [
+    [
+     "Cunha",
+     "Ngoyo"
+    ]
+   ],
+   "bank": 0,
+   "team_value": 994,
+   "chip_gains": {
+    "wildcard": 22.26,
+    "freehit": 11.71,
+    "bboost": 7.11
+   },
+   "best_captain_points": 38
+  },
+  {
+   "gameweek": 21,
+   "chip": null,
+   "transfers": [
+    [
+     "Ngoyo",
+     "Hall"
+    ],
+    [
+     "Cunha",
+     "Jim\u00e9nez"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Salah",
+   "captain_points": 4,
+   "points": 49,
+   "bench_points": 17,
+   "expected": 56.13,
+   "autosubs": [],
+   "bank": 6,
+   "team_value": 994,
+   "chip_gains": {
+    "freehit": 4.49,
+    "bboost": 12.03
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 22,
+   "chip": null,
+   "transfers": [
+    [
+     "Murphy",
+     "Diallo"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Diallo",
+   "captain_points": 4,
+   "points": 51,
+   "bench_points": 4,
+   "expected": 60.14,
+   "autosubs": [
+    [
+     "Oliveira",
+     "Mbeumo"
+    ]
+   ],
+   "bank": 1,
+   "team_value": 994,
+   "chip_gains": {
+    "freehit": 6.58,
+    "bboost": 11.43
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 23,
+   "chip": null,
+   "transfers": [
+    [
+     "Palmer",
+     "Kulusevski"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Kulusevski",
+   "captain_points": 4,
+   "points": 41,
+   "bench_points": 14,
+   "expected": 55.05,
+   "autosubs": [
+    [
+     "Oliveira",
+     "Diallo"
+    ]
+   ],
+   "bank": 46,
+   "team_value": 995,
+   "chip_gains": {
+    "freehit": 9.13,
+    "bboost": 10.86
+   },
+   "best_captain_points": 16
+  },
+  {
+   "gameweek": 24,
+   "chip": "freehit",
+   "transfers": [
+    [
+     "Romero",
+     "Pickford"
+    ],
+    [
+     "Saliba",
+     "Dijk"
+    ],
+    [
+     "Hall",
+     "Tarkowski"
+    ],
+    [
+     "Mitchell",
+     "Collins"
+    ],
+    [
+     "Huijsen",
+     "Chalobah"
+    ],
+    [
+     "Salah",
+     "Palmer"
+    ],
+    [
+     "Mbeumo",
+     "Fernandes"
+    ],
+    [
+     "Kulusevski",
+     "Gordon"
+    ],
+    [
+     "Oliveira",
+     "Gibbs-White"
+    ],
+    [
+     "Diallo",
+     "Madueke"
+    ],
+    [
+     "Mateta",
+     "Isak"
+    ],
+    [
+     "Jim\u00e9nez",
+     "Gakpo"
+    ],
+    [
+     "Jesus",
+     "Ndiaye"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Gakpo",
+   "captain_points": 14,
+   "points": 75,
+   "bench_points": 19,
+   "expected": 87.78,
+   "autosubs": [],
+   "bank": 46,
+   "team_value": 994,
+   "chip_gains": {
+    "freehit": 19.91,
+    "bboost": 7.9
+   },
+   "best_captain_points": 34
+  },
+  {
+   "gameweek": 25,
+   "chip": null,
+   "transfers": [
+    [
+     "Oliveira",
+     "D\u00edaz"
+    ],
+    [
+     "Diallo",
+     "Kluivert"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Salah",
+   "captain_points": 40,
+   "points": 92,
+   "bench_points": 12,
+   "expected": 92.01,
+   "autosubs": [],
+   "bank": 30,
+   "team_value": 992,
+   "chip_gains": {
+    "bboost": 11.28
+   },
+   "best_captain_points": 40
+  },
+  {
+   "gameweek": 26,
+   "chip": null,
+   "transfers": [
+    [
+     "Alexander-Arnold",
+     "Robinson"
+    ],
+    [
+     "D\u00edaz",
+     "Palmer"
+    ]
+   ],
+   "hits": 1,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 28,
+   "points": 71,
+   "bench_points": 23,
+   "expected": 57.15,
+   "autosubs": [],
+   "bank": 16,
+   "team_value": 990,
+   "chip_gains": {
+    "bboost": 11.0
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 27,
+   "chip": null,
+   "transfers": [
+    [
+     "Jesus",
+     "Cunha"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 12,
+   "points": 55,
+   "bench_points": 3,
+   "expected": 64.83,
+   "autosubs": [],
+   "bank": 1,
+   "team_value": 991,
+   "chip_gains": {
+    "bboost": 7.36
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 28,
+   "chip": null,
+   "transfers": [
+    [
+     "D\u00fabravka",
+     "J\u00f8rgensen"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 30,
+   "points": 54,
+   "bench_points": 0,
+   "expected": 65.58,
+   "autosubs": [
+    [
+     "Hall",
+     "Huijsen"
+    ],
+    [
+     "Kulusevski",
+     "Jim\u00e9nez"
+    ],
+    [
+     "Mateta",
+     "Robinson"
+    ]
+   ],
+   "bank": 1,
+   "team_value": 991,
+   "chip_gains": {
+    "bboost": 9.78
+   },
+   "best_captain_points": 30
+  },
+  {
+   "gameweek": 29,
+   "chip": null,
+   "transfers": [
+    [
+     "Salah",
+     "Fernandes"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Fernandes",
+   "captain_points": 34,
+   "points": 61,
+   "bench_points": 0,
+   "expected": 53.72,
+   "autosubs": [],
+   "bank": 53,
+   "team_value": 989,
+   "chip_gains": {
+    "bboost": 4.4
+   },
+   "best_captain_points": 34
+  },
+  {
+   "gameweek": 30,
+   "chip": null,
+   "transfers": [
+    [
+     "Romero",
+     "Martin"
+    ],
+    [
+     "Mbeumo",
+     "Salah"
+    ],
+    [
+     "Kulusevski",
+     "Murphy"
+    ]
+   ],
+   "hits": 2,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 6,
+   "points": 20,
+   "bench_points": 0,
+   "expected": 68.99,
+   "autosubs": [
+    [
+     "Hall",
+     "Jim\u00e9nez"
+    ],
+    [
+     "Kluivert",
+     "Robinson"
+    ]
+   ],
+   "bank": 1,
+   "team_value": 988,
+   "chip_gains": {
+    "bboost": 7.05
+   },
+   "best_captain_points": 12
+  },
+  {
+   "gameweek": 31,
+   "chip": null,
+   "transfers": [
+    [
+     "Kluivert",
+     "Moura"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 4,
+   "points": 46,
+   "bench_points": 1,
+   "expected": 54.69,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 985,
+   "chip_gains": {
+    "bboost": 5.29
+   },
+   "best_captain_points": 32
+  },
+  {
+   "gameweek": 32,
+   "chip": null,
+   "transfers": [
+    [
+     "Hall",
+     "Sch\u00e4r"
+    ],
+    [
+     "Cunha",
+     "Jesus"
+    ]
+   ],
+   "hits": 1,
+   "free_transfers": 1,
+   "captain": "Moura",
+   "captain_points": 20,
+   "points": 82,
+   "bench_points": 9,
+   "expected": 69.4,
+   "autosubs": [],
+   "bank": 5,
+   "team_value": 987,
+   "chip_gains": {
+    "bboost": 13.96
+   },
+   "best_captain_points": 38
+  },
+  {
+   "gameweek": 33,
+   "chip": null,
+   "transfers": [
+    [
+     "Mateta",
+     "Marmoush"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 6,
+   "points": 38,
+   "bench_points": 14,
+   "expected": 70.68,
+   "autosubs": [],
+   "bank": 3,
+   "team_value": 986,
+   "chip_gains": {
+    "bboost": 8.34
+   },
+   "best_captain_points": 14
+  },
+  {
+   "gameweek": 34,
+   "chip": null,
+   "transfers": [
+    [
+     "J\u00f8rgensen",
+     "S\u00e1nchez"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 16,
+   "points": 49,
+   "bench_points": 0,
+   "expected": 57.14,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 985,
+   "chip_gains": {
+    "bboost": 1.13
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 35,
+   "chip": null,
+   "transfers": [
+    [
+     "Fernandes",
+     "Mbeumo"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Marmoush",
+   "captain_points": 4,
+   "points": 39,
+   "bench_points": 12,
+   "expected": 54.37,
+   "autosubs": [
+    [
+     "Jesus",
+     "Jim\u00e9nez"
+    ]
+   ],
+   "bank": 4,
+   "team_value": 982,
+   "chip_gains": {
+    "bboost": 7.86
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 36,
+   "chip": null,
+   "transfers": [
+    [
+     "Jesus",
+     "Barbosa"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Mbeumo",
+   "captain_points": 12,
+   "points": 45,
+   "bench_points": 12,
+   "expected": 59.29,
+   "autosubs": [],
+   "bank": 1,
+   "team_value": 981,
+   "chip_gains": {
+    "bboost": 10.43
+   },
+   "best_captain_points": 14
+  },
+  {
+   "gameweek": 37,
+   "chip": null,
+   "transfers": [
+    [
+     "Mbeumo",
+     "Bowen"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Palmer",
+   "captain_points": 4,
+   "points": 44,
+   "bench_points": 10,
+   "expected": 48.47,
+   "autosubs": [
+    [
+     "Mitchell",
+     "Huijsen"
+    ]
+   ],
+   "bank": 5,
+   "team_value": 979,
+   "chip_gains": {
+    "bboost": 8.97
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 38,
+   "chip": "bboost",
+   "transfers": [
+    [
+     "Mitchell",
+     "A\u00eft-Nouri"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 20,
+   "points": 62,
+   "bench_points": 0,
+   "expected": 66.1,
+   "autosubs": [],
+   "bank": 2,
+   "team_value": 978,
+   "chip_gains": {
+    "bboost": 10.31
+   },
+   "best_captain_points": 26
+  }
+ ]
+}

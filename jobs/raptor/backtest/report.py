@@ -59,7 +59,36 @@ def describe(run: dict) -> str:
     return f"transfer penalty {s['transfer_penalty']:g}, hit margin {s['hit_margin']:g}, {chips}"
 
 
-def build(tuning: dict[str, dict], tests: dict[str, dict], chosen: str, curve: list[tuple[int, int]], league: dict) -> str:
+def candidate_section(seasons: dict[str, list[tuple[str, dict]]], curve: list[tuple[int, int]]) -> list[str]:
+    """The live model against the two-part model (model/minutes.py) and the hybrid, same settings, both seasons."""
+    lines = [
+        "## Candidates: the two-part model, and a hybrid",
+        "",
+        "The same bot and settings with a different model. **Two-part**: chance of playing x points if he",
+        "plays (`jobs/raptor/model/minutes.py`) for everything. **Hybrid**: the single model plans the squad",
+        "and transfers, and the two-part model only picks the captain (and vice). 2024/25 is where settings",
+        "are tuned; 2025/26 is the check.",
+        "",
+        "| Season | Model | Points | Captains (share of hindsight best) | Bench unused | Hits | Picks fell short of xP by |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for season, runs in seasons.items():
+        for label, run in runs:
+            s = summarise(run)
+            share = f" ({100 * s['captain'] / s['best_captain']:.0f}%)" if s.get("best_captain") else ""
+            rank = f" (~rank {estimate_rank(run['total'], curve):,})" if season == "2025/26" else ""
+            short = 100 * (1 - s["before_hits"] / s["expected"])
+            lines.append(f"| {season} | {label} | {run['total']:,}{rank} | {s['captain']:,}{share} | {s['bench']:,} | {s['hits']} | {short:.1f}% |")
+    lines.append("")
+    for season, runs in seasons.items():
+        base = runs[0][1]["total"]
+        lines.append(f"- {season}: " + ", ".join(f"{label} {run['total'] - base:+,}" for label, run in runs[1:]) + " against the live model.")
+    lines.append("")
+    return lines
+
+
+def build(tuning: dict[str, dict], tests: dict[str, dict], chosen: str, curve: list[tuple[int, int]], league: dict,
+          candidate: dict[str, list[tuple[str, dict]]] | None = None) -> str:
     final = tests[chosen]
     fs = summarise(final)
     rank = estimate_rank(final["total"], curve)
@@ -127,6 +156,7 @@ def build(tuning: dict[str, dict], tests: dict[str, dict], chosen: str, curve: l
         "transfer must gain beyond its 4. Chip bars: the gain (expected points over the plan) a chip must",
         "beat to be played before it expires.",
         "",
+        *(candidate_section(candidate, curve) if candidate else []),
         "## Limits",
         "",
         "- No injury news: the history data has no flags, so the bot only notices injuries once a player",
@@ -148,11 +178,20 @@ def ordinal(n: int) -> str:
 
 def main() -> int:
     load = lambda name: json.loads((OUT_DIR / name).read_text())
-    tuning = {p.stem.removeprefix("2024-25-"): json.loads(p.read_text()) for p in sorted(OUT_DIR.glob("2024-25-*.json"))}
+    runs = {p.stem.removeprefix("2024-25-"): json.loads(p.read_text()) for p in sorted(OUT_DIR.glob("2024-25-*.json"))}
+    tuning = {tag: run for tag, run in runs.items() if run.get("model", "single") == "single"}
     tests = {"first": load("2025-26-first.json")} if (OUT_DIR / "2025-26-first.json").exists() else {}
     tests["tuned"] = load("2025-26-tuned.json")
     curve = [tuple(p) for p in load("rank-curve-2025-26.json")]
-    report = build(tuning, tests, "tuned", curve, load("league-2025-26.json"))
+    # p3 is the 2024/25 run with the tuned settings and the single model.
+    candidate = {"2024/25": [("Single (live)", runs["p3"])], "2025/26": [("Single (live)", tests["tuned"])]}
+    for tag, label in (("minutes", "Two-part"), ("hybrid", "Hybrid")):
+        if (OUT_DIR / f"2024-25-{tag}.json").exists() and (OUT_DIR / f"2025-26-{tag}.json").exists():
+            candidate["2024/25"].append((label, runs[tag]))
+            candidate["2025/26"].append((label, load(f"2025-26-{tag}.json")))
+    if len(candidate["2025/26"]) == 1:
+        candidate = None
+    report = build(tuning, tests, "tuned", curve, load("league-2025-26.json"), candidate)
     (OUT_DIR / "REPORT.md").write_text(report)
     print(report)
     return 0
