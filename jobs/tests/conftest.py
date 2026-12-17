@@ -47,6 +47,7 @@ class FakeFpl:
         self.picks_data = load("picks.json")
         self.live_calls: list[int] = []
         self.picks_calls: list[tuple[int, int]] = []
+        self.standings_calls: list[int] = []
 
     def bootstrap(self) -> dict:
         return copy.deepcopy(self.bootstrap_data)
@@ -54,7 +55,8 @@ class FakeFpl:
     def fixtures(self) -> list:
         return copy.deepcopy(self.fixtures_data)
 
-    def league_standings(self, league_id: int):
+    def league_standings(self, league_id: int, max_pages: int | None = None):
+        self.standings_calls.append(league_id)
         data = self.standings_data.get(league_id)
         return copy.deepcopy(data) if data else None
 

@@ -39,6 +39,8 @@ export type FplEntry = {
   summary_overall_rank: number | null;
   summary_event_points: number | null;
   current_event: number | null;
+  // The team's leagues. league_type "s" marks FPL's system leagues (overall, country, club).
+  leagues?: { classic?: { id: number; name: string; league_type?: string | null }[] | null } | null;
 };
 
 export function getEntry(teamId: number) {
