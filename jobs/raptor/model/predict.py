@@ -32,6 +32,12 @@ from raptor.run import announce, utc_now
 log = logging.getLogger("raptor.predict")
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "model"
+# A model being tried out: if present, its predictions go to predictions_shadow,
+# which nothing in the app reads, so it can be compared on live gameweeks first
+# (python -m raptor.model.shadow). To make it live, move its files into MODEL_DIR.
+CANDIDATE_DIR = MODEL_DIR / "candidate"
+SHADOW_TABLE = "predictions_shadow"
+SHADOW_MIGRATION = "supabase/migrations/20261221000000_predictions_shadow.sql"
 HORIZON = 5  # gameweeks ahead
 JOB_NAME = "predict"
 RECENT = 6  # gameweeks in the Scout page's "recent" stats
@@ -250,9 +256,40 @@ def save_player_stats(db: Database, rows: list[dict]) -> str:
     return f"scout stats for {len(rows)} players"
 
 
-def load_model():
-    meta = json.loads((MODEL_DIR / "xpts.json").read_text())
-    return joblib.load(MODEL_DIR / "xpts.joblib"), meta
+def load_model(folder: Path = MODEL_DIR):
+    meta = json.loads((folder / "xpts.json").read_text())
+    return joblib.load(folder / "xpts.joblib"), meta
+
+
+def prediction_rows(result: pd.DataFrame, version: str, created: str) -> list[dict]:
+    return [
+        {
+            "player_id": int(r.player_id),
+            "gameweek_id": int(r.gameweek_id),
+            "expected_points": round(float(r.expected_points), 2),
+            "model_version": version,
+            "created_at": created,
+        }
+        for r in result.itertuples()
+    ]
+
+
+def save_shadow(db: Database, bootstrap: dict, fixtures_json: list[dict], live_by_gw: dict[int, dict], now: datetime,
+                created: str, folder: Path = CANDIDATE_DIR) -> str:
+    """Predictions from the candidate model, if there is one, into predictions_shadow."""
+    if not (folder / "xpts.joblib").exists():
+        return ""
+    model, meta = load_model(folder)
+    result = predict(bootstrap, fixtures_json, live_by_gw, model, meta["features"], now)
+    if result.empty:
+        return ""
+    try:
+        db.upsert(SHADOW_TABLE, prediction_rows(result, meta["version"], created), on_conflict="player_id,gameweek_id,model_version")
+    except SupabaseError as exc:
+        if "PGRST205" in str(exc) or (SHADOW_TABLE in str(exc) and "does not exist" in str(exc)):
+            return f"; shadow skipped (run {SHADOW_MIGRATION})"
+        raise
+    return f"; shadow model {meta['version']}: {len(result):,} predictions"
 
 
 def run_predict(fpl: FplClient, db: Database, now: datetime) -> str:
@@ -272,20 +309,8 @@ def run_predict(fpl: FplClient, db: Database, now: datetime) -> str:
     if result.empty:
         return f"no upcoming gameweeks; {stats_note}"
     created = now.isoformat(timespec="seconds")
-    db.upsert(
-        "predictions",
-        [
-            {
-                "player_id": int(r.player_id),
-                "gameweek_id": int(r.gameweek_id),
-                "expected_points": round(float(r.expected_points), 2),
-                "model_version": meta["version"],
-                "created_at": created,
-            }
-            for r in result.itertuples()
-        ],
-        on_conflict="player_id,gameweek_id,model_version",
-    )
+    db.upsert("predictions", prediction_rows(result, meta["version"], created), on_conflict="player_id,gameweek_id,model_version")
+    shadow_note = save_shadow(db, bootstrap, fixtures_json, live_by_gw, now, created)
     first_gw = int(result["gameweek_id"].min())
     top = result[result["gameweek_id"] == first_gw].nlargest(3, "expected_points")
     names = {p["id"]: p["web_name"] for p in bootstrap["elements"]}
@@ -293,7 +318,7 @@ def run_predict(fpl: FplClient, db: Database, now: datetime) -> str:
     gws = sorted(result["gameweek_id"].unique())
     return (
         f"{len(result):,} predictions for GW{gws[0]}-{gws[-1]} from {len(live_by_gw)} played gameweeks "
-        f"(model {meta['version']}); top for GW{first_gw}: {leaders}; {stats_note}"
+        f"(model {meta['version']}); top for GW{first_gw}: {leaders}; {stats_note}{shadow_note}"
     )
 
 

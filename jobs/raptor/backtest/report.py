@@ -39,6 +39,7 @@ def summarise(run: dict) -> dict:
         "hits": sum(w["hits"] for w in weeks),
         "transfers": sum(len(w["transfers"]) for w in weeks[1:]),
         "captain": sum(w["captain_points"] for w in weeks),
+        "best_captain": sum(w.get("best_captain_points", 0) for w in weeks) if all("best_captain_points" in w for w in weeks) else None,
         "bench": sum(w["bench_points"] for w in weeks),
         "expected": sum(w["expected"] for w in weeks),
         "before_hits": sum(w["points"] + 4 * w["hits"] for w in weeks),
@@ -98,6 +99,11 @@ def build(tuning: dict[str, dict], tests: dict[str, dict], chosen: str, curve: l
         "  so its errors lean upwards)",
         f"- {fs['transfers']} transfers and {fs['hits']} hits (−{4 * fs['hits']})",
         f"- Captains: {fs['captain']:,} points; bench left {fs['bench']:,} points unused",
+        *(
+            [f"- With hindsight, the armband on each week's top scorer in the XI would have made {fs['best_captain']:,}:",
+             f"  the bot's picks took {100 * fs['captain'] / fs['best_captain']:.0f}% of that"]
+            if fs.get("best_captain") else []
+        ),
         "- Chips: " + ", ".join(f"{CHIP_LABELS[c]} GW{g} ({p})" for g, c, p in fs["chips"]),
         f"- Best week GW{fs['best']['gameweek']} ({fs['best']['points']}), worst GW{fs['worst']['gameweek']} ({fs['worst']['points']})",
         "",
