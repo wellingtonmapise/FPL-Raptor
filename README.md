@@ -253,8 +253,9 @@ numbers from those, and the app streams what it's doing ("Checking Saka, Palmer.
 - **Setup:** add the same free `GEMINI_API_KEY` to Vercel (**Settings → Environment Variables**, all
   environments) and redeploy. It's only read on the server; browsers never see it. Without it the
   tab says Ask Raptor isn't switched on.
-- **Limits:** signed-in users only, 40 questions an hour each, 20 turns of history, 2,000 characters a
-  question. Gemini's free tier has its own rate limits; when it's busy the app tries the next Flash
+- **Limits:** signed-in users only, 40 questions an hour each (counted in the database by
+  `use_ask_allowance()` once `supabase/migrations/20261222000000_ask_limit_and_error_log.sql` has run;
+  before that, per server), 20 turns of history, 2,000 characters a question. Gemini's free tier has its own rate limits; when it's busy the app tries the next Flash
   model, then asks you to try again in a minute.
 - The conversation stays in your browser (it starts fresh each gameweek). Gemini sees your squad and
   questions; on the free tier Google may use prompts to improve its models.
@@ -296,6 +297,23 @@ Things worth knowing about FPL's data:
 - Every FPL call lives in `jobs/raptor/fpl.py`, so if the unofficial API changes, that's the one file to fix.
 
 **Who can read what:** football data and job status are readable by anyone with the publishable key. League standings and squads need a signed-in user. Each user can only see and change their own profile and alert settings. The jobs use the secret key, which bypasses these rules.
+
+## Seeing errors and usage
+
+**Server errors.** `instrumentation.ts` sends every error the server catches (pages, route handlers,
+server actions) to the `app_errors` table, with the page, the route and React's error digest (the code
+an error page shows). Query strings are dropped. To switch it on:
+
+1. Run `supabase/migrations/20261222000000_ask_limit_and_error_log.sql` in the SQL Editor.
+2. Make a random secret (e.g. `openssl rand -hex 24`), store it in Supabase Vault:
+   `select vault.create_secret('<secret>', 'error_log_secret');`
+3. Set the same value as `ERROR_LOG_SECRET` in Vercel and redeploy.
+
+Then `select created_at, path, message, digest from app_errors order by created_at desc limit 20;`
+in the SQL Editor shows what friends ran into. Rows older than 30 days are cleared as new ones arrive.
+
+**Usage.** Turn on **Analytics** in the Vercel project, then set `NEXT_PUBLIC_VERCEL_ANALYTICS=true` and
+redeploy, to see page views per tab.
 
 ## Troubleshooting
 

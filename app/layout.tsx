@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import PlayerSheetProvider from "@/components/PlayerSheet";
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">{children}</div>
         </PlayerSheetProvider>
         <ServiceWorkerRegister />
+        {/* Page views for Vercel Web Analytics: switch it on in Vercel, then set NEXT_PUBLIC_VERCEL_ANALYTICS=true. */}
+        {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "true" && <Analytics />}
       </body>
     </html>
   );
