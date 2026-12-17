@@ -179,3 +179,20 @@ def test_player_stats_skip_politely_before_the_migration(fake_db):
 
     fake_db.upsert = upsert
     assert save_player_stats(fake_db, [{"player_id": 1}]).startswith("scout stats skipped")
+
+
+def test_predict_end_to_end_with_the_candidate_model():
+    """The two-part candidate goes through the live prediction code unchanged."""
+    from raptor.model.predict import CANDIDATE_DIR
+
+    if not (CANDIDATE_DIR / "xpts.joblib").exists():
+        pytest.skip("no candidate model committed")
+    model, meta = load_model(CANDIDATE_DIR)
+    assert meta["kind"] == "minutes"
+    bootstrap, fixtures = make_bootstrap(), make_fixtures()
+    out = predict(bootstrap, fixtures, make_live(bootstrap, fixtures), model, meta["features"], NOW)
+    assert len(out) == len(bootstrap["elements"]) * HORIZON
+    assert (out["expected_points"] >= 0).all()
+    gw6 = out[out.gameweek_id == 6].set_index("player_id")["expected_points"]
+    assert gw6[10] == 0
+    assert gw6[[21, 31, 41]].mean() > gw6[[20, 30, 40]].mean()

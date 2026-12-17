@@ -172,6 +172,10 @@ they were measured, and the limits.
   reads. Once a few gameweeks are final, `uv run --env-file .env python -m raptor.model.shadow`
   scores both models on the same players with the measures above. Switch only if the candidate also
   beats the current model on the season replay; then move its files into `jobs/model/`.
+- **The two-part model (candidate):** `uv run python -m raptor.model.train --minutes` trains
+  `jobs/raptor/model/minutes.py`, which predicts the chance a player plays at all, times his points
+  when he does, and saves it to `jobs/model/candidate/` with its own `REPORT.md`. Replay a season
+  with it using `raptor.backtest.season --model minutes --tag minutes`.
 
 ## The transfer planner
 

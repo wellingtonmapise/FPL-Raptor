@@ -69,3 +69,24 @@ def test_shadow_skips_politely_before_the_migration(fake_db, tmp_path, monkeypat
     fake_db.upsert = upsert
     note = save_shadow(fake_db, {}, [], {}, NOW, NOW.isoformat(), folder=tmp_path)
     assert note == "; shadow skipped (run supabase/migrations/20261221000000_predictions_shadow.sql)"
+
+
+def test_captains_compares_each_models_pick_with_the_managers_own():
+    from raptor.model.shadow import captains
+
+    stamp = "2026-12-16T09:00:00+00:00"
+    picks, actual, live, shadow = [], [], [], []
+    # One manager, GW17: XI of players 1-3 (4 on the bench); the manager captained player 3.
+    for pid, pos, cap in ((1, 1, False), (2, 2, False), (3, 3, True), (4, 12, False)):
+        picks.append({"team_id": 9, "gameweek_id": 17, "player_id": pid, "squad_position": pos, "is_captain": cap})
+    for pid, pts, live_xp, shadow_xp in ((1, 2, 6.0, 3.0), (2, 12, 4.0, 7.0), (3, 5, 5.0, 5.0), (4, 20, 9.0, 9.0)):
+        actual.append({"player_id": pid, "gameweek_id": 17, "points": pts, "minutes": 90})
+        live.append({"player_id": pid, "gameweek_id": 17, "expected_points": live_xp, "created_at": stamp})
+        shadow.append({"player_id": pid, "gameweek_id": 17, "expected_points": shadow_xp, "created_at": stamp})
+    table = captains(picks, actual, live, shadow).set_index("Captain chosen by")
+    # The bench player (20 points, top xP) can't be captain: only the XI counts.
+    assert table.loc["Live model", "Avg points (before doubling)"] == 2.0
+    assert table.loc["Candidate", "Avg points (before doubling)"] == 12.0
+    assert table.loc["The manager", "Avg points (before doubling)"] == 5.0
+    assert table.loc["Hindsight best", "Avg points (before doubling)"] == 12.0
+    assert table.loc["Live model", "Teams x gameweeks"] == 1

@@ -1,0 +1,1341 @@
+{
+ "season": "2025-26",
+ "chips": true,
+ "model": "minutes",
+ "settings": {
+  "discount": 0.85,
+  "bench_weight": 0.1,
+  "transfer_penalty": 1.0,
+  "hit_margin": 2.0,
+  "time_limit": 20
+ },
+ "thresholds": {
+  "wildcard": 18.0,
+  "freehit": 15.0,
+  "bboost": 15.0,
+  "3xc": 13.5
+ },
+ "total": 1989,
+ "weeks": [
+  {
+   "gameweek": 1,
+   "chip": null,
+   "transfers": [
+    [
+     "",
+     "Pickford"
+    ],
+    [
+     "",
+     "Tyrer"
+    ],
+    [
+     "",
+     "Saseta"
+    ],
+    [
+     "",
+     "Frimpong"
+    ],
+    [
+     "",
+     "Kerkez"
+    ],
+    [
+     "",
+     "A\u00eft-Nouri"
+    ],
+    [
+     "",
+     "Huggins"
+    ],
+    [
+     "",
+     "\u00d8degaard"
+    ],
+    [
+     "",
+     "Marulanda"
+    ],
+    [
+     "",
+     "Foden"
+    ],
+    [
+     "",
+     "Ba"
+    ],
+    [
+     "",
+     "Browne"
+    ],
+    [
+     "",
+     "Haaland"
+    ],
+    [
+     "",
+     "Bowen"
+    ],
+    [
+     "",
+     "Jesus"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 55,
+   "bench_points": 0,
+   "expected": 41.49,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 1000,
+   "chip_gains": {},
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 2,
+   "chip": "wildcard",
+   "transfers": [
+    [
+     "Pickford",
+     "Trafford"
+    ],
+    [
+     "Tyrer",
+     "Sels"
+    ],
+    [
+     "Saseta",
+     "Dijk"
+    ],
+    [
+     "Frimpong",
+     "Dias"
+    ],
+    [
+     "Kerkez",
+     "Ligt"
+    ],
+    [
+     "A\u00eft-Nouri",
+     "Ballard"
+    ],
+    [
+     "\u00d8degaard",
+     "Gakpo"
+    ],
+    [
+     "Marulanda",
+     "Gordon"
+    ],
+    [
+     "Foden",
+     "Gibbs-White"
+    ],
+    [
+     "Ba",
+     "Neto"
+    ],
+    [
+     "Browne",
+     "Elanga"
+    ],
+    [
+     "Bowen",
+     "Wood"
+    ],
+    [
+     "Jesus",
+     "Dossou"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 4,
+   "points": 32,
+   "bench_points": 11,
+   "expected": 73.68,
+   "autosubs": [],
+   "bank": 12,
+   "team_value": 999,
+   "chip_gains": {
+    "wildcard": 45.16,
+    "freehit": -3.42,
+    "bboost": 3.3,
+    "3xc": 7.26
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 3,
+   "chip": null,
+   "transfers": [
+    [
+     "Gordon",
+     "Tavernier"
+    ],
+    [
+     "Dossou",
+     "Ekitik\u00e9"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Haaland",
+   "captain_points": 18,
+   "points": 43,
+   "bench_points": 5,
+   "expected": 58.03,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 999,
+   "chip_gains": {
+    "freehit": 6.82,
+    "bboost": 10.39,
+    "3xc": 7.2
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 4,
+   "chip": null,
+   "transfers": [
+    [
+     "Neto",
+     "Dewsbury-Hall"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 53,
+   "bench_points": 2,
+   "expected": 55.5,
+   "autosubs": [],
+   "bank": 20,
+   "team_value": 1000,
+   "chip_gains": {
+    "freehit": 11.52,
+    "bboost": 11.84,
+    "3xc": 7.58
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 5,
+   "chip": null,
+   "transfers": [
+    [
+     "Huggins",
+     "Mings"
+    ],
+    [
+     "Elanga",
+     "Salah"
+    ],
+    [
+     "Haaland",
+     "Gy\u00f6keres"
+    ],
+    [
+     "Ekitik\u00e9",
+     "Jesus"
+    ]
+   ],
+   "hits": 3,
+   "free_transfers": 1,
+   "captain": "Salah",
+   "captain_points": 10,
+   "points": 24,
+   "bench_points": 4,
+   "expected": 62.21,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 1000,
+   "chip_gains": {
+    "freehit": -1.92,
+    "bboost": 9.92,
+    "3xc": 8.8
+   },
+   "best_captain_points": 10
+  },
+  {
+   "gameweek": 6,
+   "chip": null,
+   "transfers": [
+    [
+     "Gakpo",
+     "Kudus"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Kudus",
+   "captain_points": 4,
+   "points": 22,
+   "bench_points": 4,
+   "expected": 52.34,
+   "autosubs": [],
+   "bank": 8,
+   "team_value": 997,
+   "chip_gains": {
+    "freehit": 11.89,
+    "bboost": 9.13,
+    "3xc": 5.47
+   },
+   "best_captain_points": 6
+  },
+  {
+   "gameweek": 7,
+   "chip": null,
+   "transfers": [
+    [
+     "Salah",
+     "Semenyo"
+    ],
+    [
+     "Wood",
+     "Haaland"
+    ]
+   ],
+   "hits": 1,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 16,
+   "points": 74,
+   "bench_points": 3,
+   "expected": 57.13,
+   "autosubs": [
+    [
+     "Dewsbury-Hall",
+     "Gibbs-White"
+    ]
+   ],
+   "bank": 5,
+   "team_value": 993,
+   "chip_gains": {
+    "freehit": 8.94,
+    "bboost": 7.1,
+    "3xc": 7.94
+   },
+   "best_captain_points": 36
+  },
+  {
+   "gameweek": 8,
+   "chip": null,
+   "transfers": [
+    [
+     "Tavernier",
+     "Lima"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 53,
+   "bench_points": 12,
+   "expected": 57.89,
+   "autosubs": [],
+   "bank": 1,
+   "team_value": 993,
+   "chip_gains": {
+    "freehit": 7.1,
+    "bboost": 7.48,
+    "3xc": 8.13
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 9,
+   "chip": null,
+   "transfers": [
+    [
+     "Gibbs-White",
+     "Xhaka"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Gy\u00f6keres",
+   "captain_points": 4,
+   "points": 28,
+   "bench_points": 3,
+   "expected": 54.72,
+   "autosubs": [],
+   "bank": 23,
+   "team_value": 990,
+   "chip_gains": {
+    "freehit": 9.53,
+    "bboost": 5.83,
+    "3xc": 6.38
+   },
+   "best_captain_points": 8
+  },
+  {
+   "gameweek": 10,
+   "chip": "bboost",
+   "transfers": [
+    [
+     "Trafford",
+     "Mart\u00edn"
+    ],
+    [
+     "Mings",
+     "Magalh\u00e3es"
+    ],
+    [
+     "Gy\u00f6keres",
+     "Mateta"
+    ]
+   ],
+   "hits": 2,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 92,
+   "bench_points": 0,
+   "expected": 69.48,
+   "autosubs": [],
+   "bank": 3,
+   "team_value": 988,
+   "chip_gains": {
+    "freehit": 10.25,
+    "bboost": 17.04,
+    "3xc": 7.37
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 11,
+   "chip": null,
+   "transfers": [
+    [
+     "Kudus",
+     "Rice"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 8,
+   "points": 49,
+   "bench_points": 16,
+   "expected": 68.1,
+   "autosubs": [],
+   "bank": 1,
+   "team_value": 987,
+   "chip_gains": {
+    "freehit": 8.08,
+    "3xc": 11.52
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 12,
+   "chip": null,
+   "transfers": [
+    [
+     "Ligt",
+     "Bar\u00f3n"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Rice",
+   "captain_points": 12,
+   "points": 47,
+   "bench_points": 7,
+   "expected": 58.63,
+   "autosubs": [
+    [
+     "Magalh\u00e3es",
+     "Xhaka"
+    ],
+    [
+     "Semenyo",
+     "Dewsbury-Hall"
+    ]
+   ],
+   "bank": 1,
+   "team_value": 988,
+   "chip_gains": {
+    "freehit": 6.74,
+    "3xc": 6.14
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 13,
+   "chip": null,
+   "transfers": [
+    [
+     "Semenyo",
+     "Grealish"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 4,
+   "points": 39,
+   "bench_points": 6,
+   "expected": 53.26,
+   "autosubs": [],
+   "bank": 12,
+   "team_value": 987,
+   "chip_gains": {
+    "freehit": 5.59,
+    "3xc": 5.52
+   },
+   "best_captain_points": 14
+  },
+  {
+   "gameweek": 14,
+   "chip": null,
+   "transfers": [
+    [
+     "Lima",
+     "Wieffer"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 28,
+   "points": 71,
+   "bench_points": 10,
+   "expected": 51.59,
+   "autosubs": [
+    [
+     "Bar\u00f3n",
+     "Ballard"
+    ]
+   ],
+   "bank": 22,
+   "team_value": 984,
+   "chip_gains": {
+    "freehit": 8.9,
+    "3xc": 5.48
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 15,
+   "chip": null,
+   "transfers": [
+    [
+     "Jesus",
+     "Woltemade"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 4,
+   "points": 61,
+   "bench_points": 5,
+   "expected": 54.43,
+   "autosubs": [],
+   "bank": 21,
+   "team_value": 986,
+   "chip_gains": {
+    "freehit": 11.45,
+    "3xc": 6.5
+   },
+   "best_captain_points": 32
+  },
+  {
+   "gameweek": 16,
+   "chip": null,
+   "transfers": [
+    [
+     "Magalh\u00e3es",
+     "Timber"
+    ],
+    [
+     "Bar\u00f3n",
+     "Lacroix"
+    ],
+    [
+     "Xhaka",
+     "Fernandes"
+    ],
+    [
+     "Dewsbury-Hall",
+     "Foden"
+    ],
+    [
+     "Haaland",
+     "Bowen"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 5,
+   "captain": "Rice",
+   "captain_points": 4,
+   "points": 53,
+   "bench_points": 16,
+   "expected": 64.95,
+   "autosubs": [],
+   "bank": 11,
+   "team_value": 984,
+   "chip_gains": {
+    "freehit": 4.36,
+    "3xc": 7.65
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 17,
+   "chip": "freehit",
+   "transfers": [
+    [
+     "Sels",
+     "Leno"
+    ],
+    [
+     "Timber",
+     "O'Reilly"
+    ],
+    [
+     "Dias",
+     "Truffert"
+    ],
+    [
+     "Lacroix",
+     "Berg"
+    ],
+    [
+     "Ballard",
+     "Bassey"
+    ],
+    [
+     "Fernandes",
+     "Semenyo"
+    ],
+    [
+     "Rice",
+     "Kudus"
+    ],
+    [
+     "Grealish",
+     "Wilson"
+    ],
+    [
+     "Wieffer",
+     "Tavernier"
+    ],
+    [
+     "Bowen",
+     "Haaland"
+    ],
+    [
+     "Woltemade",
+     "Calvert-Lewin"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 32,
+   "points": 77,
+   "bench_points": 22,
+   "expected": 71.48,
+   "autosubs": [],
+   "bank": 11,
+   "team_value": 983,
+   "chip_gains": {
+    "freehit": 11.39,
+    "3xc": 7.77
+   },
+   "best_captain_points": 32
+  },
+  {
+   "gameweek": 18,
+   "chip": "3xc",
+   "transfers": [
+    [
+     "Foden",
+     "Wharton"
+    ],
+    [
+     "Mateta",
+     "Haaland"
+    ],
+    [
+     "Woltemade",
+     "Man\u00e9"
+    ]
+   ],
+   "hits": 1,
+   "free_transfers": 2,
+   "captain": "Haaland",
+   "captain_points": 6,
+   "points": 24,
+   "bench_points": 0,
+   "expected": 72.84,
+   "autosubs": [
+    [
+     "Timber",
+     "Wieffer"
+    ],
+    [
+     "Fernandes",
+     "Man\u00e9"
+    ]
+   ],
+   "bank": 3,
+   "team_value": 982,
+   "chip_gains": {
+    "3xc": 9.72
+   },
+   "best_captain_points": 15
+  },
+  {
+   "gameweek": 19,
+   "chip": null,
+   "transfers": [
+    [
+     "Ballard",
+     "Teixeira"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 4,
+   "points": 43,
+   "bench_points": 0,
+   "expected": 52.37,
+   "autosubs": [
+    [
+     "Rice",
+     "Timber"
+    ],
+    [
+     "Fernandes",
+     "Man\u00e9"
+    ]
+   ],
+   "bank": 4,
+   "team_value": 980,
+   "chip_gains": {},
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 20,
+   "chip": "wildcard",
+   "transfers": [
+    [
+     "Sels",
+     "Vicario"
+    ],
+    [
+     "Timber",
+     "Sauceda"
+    ],
+    [
+     "Dijk",
+     "Alderete"
+    ],
+    [
+     "Fernandes",
+     "Saka"
+    ],
+    [
+     "Rice",
+     "Foden"
+    ],
+    [
+     "Grealish",
+     "Garner"
+    ],
+    [
+     "Wieffer",
+     "Ampadu"
+    ],
+    [
+     "Man\u00e9",
+     "Calvert-Lewin"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 4,
+   "points": 35,
+   "bench_points": 7,
+   "expected": 64.5,
+   "autosubs": [
+    [
+     "Ampadu",
+     "Dias"
+    ]
+   ],
+   "bank": 0,
+   "team_value": 980,
+   "chip_gains": {
+    "wildcard": 21.71,
+    "freehit": 11.68,
+    "bboost": 7.28,
+    "3xc": 8.18
+   },
+   "best_captain_points": 10
+  },
+  {
+   "gameweek": 21,
+   "chip": null,
+   "transfers": [
+    [
+     "Dias",
+     "Thiaw"
+    ],
+    [
+     "Ampadu",
+     "Ib\u00e1\u00f1ez"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Haaland",
+   "captain_points": 12,
+   "points": 52,
+   "bench_points": 5,
+   "expected": 64.55,
+   "autosubs": [],
+   "bank": 2,
+   "team_value": 978,
+   "chip_gains": {
+    "freehit": 4.95,
+    "bboost": 12.5,
+    "3xc": 7.83
+   },
+   "best_captain_points": 16
+  },
+  {
+   "gameweek": 22,
+   "chip": null,
+   "transfers": [
+    [
+     "Foden",
+     "Moura"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Moura",
+   "captain_points": 6,
+   "points": 33,
+   "bench_points": 16,
+   "expected": 56.55,
+   "autosubs": [],
+   "bank": 17,
+   "team_value": 976,
+   "chip_gains": {
+    "freehit": 6.06,
+    "bboost": 11.81,
+    "3xc": 6.45
+   },
+   "best_captain_points": 18
+  },
+  {
+   "gameweek": 23,
+   "chip": null,
+   "transfers": [
+    [
+     "Teixeira",
+     "Mitchell"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 2,
+   "points": 24,
+   "bench_points": 3,
+   "expected": 56.69,
+   "autosubs": [
+    [
+     "Moura",
+     "Calvert-Lewin"
+    ]
+   ],
+   "bank": 12,
+   "team_value": 974,
+   "chip_gains": {
+    "freehit": 6.83,
+    "bboost": 12.73,
+    "3xc": 6.46
+   },
+   "best_captain_points": 24
+  },
+  {
+   "gameweek": 24,
+   "chip": null,
+   "transfers": [
+    [
+     "Moura",
+     "Rogers"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Rogers",
+   "captain_points": 4,
+   "points": 49,
+   "bench_points": 1,
+   "expected": 47.63,
+   "autosubs": [
+    [
+     "Sauceda",
+     "Mitchell"
+    ],
+    [
+     "Saka",
+     "Thiaw"
+    ]
+   ],
+   "bank": 7,
+   "team_value": 972,
+   "chip_gains": {
+    "freehit": 12.0,
+    "bboost": 10.57,
+    "3xc": 5.41
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 25,
+   "chip": "bboost",
+   "transfers": [
+    [
+     "Sauceda",
+     "Chalobah"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Chalobah",
+   "captain_points": 8,
+   "points": 84,
+   "bench_points": 0,
+   "expected": 60.98,
+   "autosubs": [],
+   "bank": 2,
+   "team_value": 970,
+   "chip_gains": {
+    "freehit": 14.24,
+    "bboost": 18.61,
+    "3xc": 6.41
+   },
+   "best_captain_points": 22
+  },
+  {
+   "gameweek": 26,
+   "chip": null,
+   "transfers": [
+    [
+     "Saka",
+     "Rice"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Rice",
+   "captain_points": 28,
+   "points": 69,
+   "bench_points": 11,
+   "expected": 71.42,
+   "autosubs": [
+    [
+     "Calvert-Lewin",
+     "Thiaw"
+    ]
+   ],
+   "bank": 26,
+   "team_value": 970,
+   "chip_gains": {
+    "freehit": 13.52,
+    "3xc": 9.27
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 27,
+   "chip": null,
+   "transfers": [
+    [
+     "Alderete",
+     "Dijk"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 12,
+   "points": 55,
+   "bench_points": 5,
+   "expected": 58.86,
+   "autosubs": [
+    [
+     "Lacroix",
+     "Ib\u00e1\u00f1ez"
+    ]
+   ],
+   "bank": 8,
+   "team_value": 967,
+   "chip_gains": {
+    "freehit": 5.47,
+    "3xc": 6.18
+   },
+   "best_captain_points": 22
+  },
+  {
+   "gameweek": 28,
+   "chip": null,
+   "transfers": [
+    [
+     "Lacroix",
+     "Konat\u00e9"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Rice",
+   "captain_points": 10,
+   "points": 43,
+   "bench_points": 3,
+   "expected": 51.85,
+   "autosubs": [
+    [
+     "Haaland",
+     "Calvert-Lewin"
+    ]
+   ],
+   "bank": 5,
+   "team_value": 967,
+   "chip_gains": {
+    "freehit": 9.28,
+    "3xc": 5.45
+   },
+   "best_captain_points": 14
+  },
+  {
+   "gameweek": 29,
+   "chip": null,
+   "transfers": [],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Garner",
+   "captain_points": 20,
+   "points": 48,
+   "bench_points": 16,
+   "expected": 52.69,
+   "autosubs": [],
+   "bank": 5,
+   "team_value": 964,
+   "chip_gains": {
+    "freehit": 9.14,
+    "3xc": 5.91
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 30,
+   "chip": null,
+   "transfers": [
+    [
+     "Ib\u00e1\u00f1ez",
+     "Fernandes"
+    ],
+    [
+     "Haaland",
+     "Rodrigues"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Fernandes",
+   "captain_points": 20,
+   "points": 55,
+   "bench_points": 16,
+   "expected": 52.21,
+   "autosubs": [],
+   "bank": 30,
+   "team_value": 961,
+   "chip_gains": {
+    "freehit": 10.29,
+    "3xc": 5.45
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 31,
+   "chip": null,
+   "transfers": [
+    [
+     "Wharton",
+     "Ndiaye"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Thiaw",
+   "captain_points": 0,
+   "points": 48,
+   "bench_points": 0,
+   "expected": 49.85,
+   "autosubs": [
+    [
+     "Chalobah",
+     "Konat\u00e9"
+    ]
+   ],
+   "bank": 18,
+   "team_value": 961,
+   "chip_gains": {
+    "freehit": 8.66,
+    "3xc": 5.16
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 32,
+   "chip": null,
+   "transfers": [
+    [
+     "Chalobah",
+     "Magalh\u00e3es"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Fernandes",
+   "captain_points": 8,
+   "points": 68,
+   "bench_points": 10,
+   "expected": 61.64,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 960,
+   "chip_gains": {
+    "freehit": 4.51,
+    "3xc": 8.19
+   },
+   "best_captain_points": 28
+  },
+  {
+   "gameweek": 33,
+   "chip": "freehit",
+   "transfers": [
+    [
+     "Mart\u00edn",
+     "S\u00e1nchez"
+    ],
+    [
+     "Vicario",
+     "Petrovi\u0107"
+    ],
+    [
+     "Magalh\u00e3es",
+     "Gu\u00e9hi"
+    ],
+    [
+     "Dijk",
+     "Hecke"
+    ],
+    [
+     "Konat\u00e9",
+     "Richards"
+    ],
+    [
+     "Thiaw",
+     "Hill"
+    ],
+    [
+     "Mitchell",
+     "Bijol"
+    ],
+    [
+     "Fernandes",
+     "Semenyo"
+    ],
+    [
+     "Rice",
+     "Minteh"
+    ],
+    [
+     "Ndiaye",
+     "Ampadu"
+    ],
+    [
+     "Garner",
+     "Amarilla"
+    ],
+    [
+     "Bowen",
+     "Haaland"
+    ],
+    [
+     "Rodrigues",
+     "Barbosa"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Haaland",
+   "captain_points": 26,
+   "points": 89,
+   "bench_points": 29,
+   "expected": 110.94,
+   "autosubs": [],
+   "bank": 0,
+   "team_value": 958,
+   "chip_gains": {
+    "freehit": 46.21,
+    "3xc": 9.97
+   },
+   "best_captain_points": 26
+  },
+  {
+   "gameweek": 34,
+   "chip": null,
+   "transfers": [
+    [
+     "Thiaw",
+     "Mavropanos"
+    ],
+    [
+     "Calvert-Lewin",
+     "Betuncal"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 2,
+   "captain": "Dijk",
+   "captain_points": 8,
+   "points": 57,
+   "bench_points": 2,
+   "expected": 58.74,
+   "autosubs": [
+    [
+     "Betuncal",
+     "Ndiaye"
+    ]
+   ],
+   "bank": 12,
+   "team_value": 959,
+   "chip_gains": {
+    "3xc": 6.68
+   },
+   "best_captain_points": 20
+  },
+  {
+   "gameweek": 35,
+   "chip": null,
+   "transfers": [
+    [
+     "Ndiaye",
+     "Cherki"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Rodrigues",
+   "captain_points": 12,
+   "points": 43,
+   "bench_points": 7,
+   "expected": 52.04,
+   "autosubs": [],
+   "bank": 9,
+   "team_value": 961,
+   "chip_gains": {
+    "3xc": 5.76
+   },
+   "best_captain_points": 12
+  },
+  {
+   "gameweek": 36,
+   "chip": "3xc",
+   "transfers": [
+    [
+     "Konat\u00e9",
+     "Gu\u00e9hi"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Gu\u00e9hi",
+   "captain_points": 45,
+   "points": 89,
+   "bench_points": 14,
+   "expected": 75.72,
+   "autosubs": [],
+   "bank": 12,
+   "team_value": 959,
+   "chip_gains": {
+    "3xc": 9.51
+   },
+   "best_captain_points": 45
+  },
+  {
+   "gameweek": 37,
+   "chip": null,
+   "transfers": [
+    [
+     "Betuncal",
+     "Calvert-Lewin"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Magalh\u00e3es",
+   "captain_points": 12,
+   "points": 60,
+   "bench_points": 17,
+   "expected": 59.14,
+   "autosubs": [],
+   "bank": 4,
+   "team_value": 958,
+   "chip_gains": {},
+   "best_captain_points": 24
+  },
+  {
+   "gameweek": 38,
+   "chip": null,
+   "transfers": [
+    [
+     "Cherki",
+     "Fern\u00e1ndez"
+    ]
+   ],
+   "hits": 0,
+   "free_transfers": 1,
+   "captain": "Fern\u00e1ndez",
+   "captain_points": 2,
+   "points": 48,
+   "bench_points": 0,
+   "expected": 51.61,
+   "autosubs": [
+    [
+     "Gu\u00e9hi",
+     "Mitchell"
+    ],
+    [
+     "Rice",
+     "Rodrigues"
+    ]
+   ],
+   "bank": 4,
+   "team_value": 958,
+   "chip_gains": {},
+   "best_captain_points": 28
+  }
+ ]
+}

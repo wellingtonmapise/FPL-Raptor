@@ -50,6 +50,25 @@ Transfer penalty: points a transfer must gain on top of its cost. Hit margin: ex
 transfer must gain beyond its 4. Chip bars: the gain (expected points over the plan) a chip must
 beat to be played before it expires.
 
+## Candidates: the two-part model, and a hybrid
+
+The same bot and settings with a different model. **Two-part**: chance of playing x points if he
+plays (`jobs/raptor/model/minutes.py`) for everything. **Hybrid**: the single model plans the squad
+and transfers, and the two-part model only picks the captain (and vice). 2024/25 is where settings
+are tuned; 2025/26 is the check.
+
+| Season | Model | Points | Captains (share of hindsight best) | Bench unused | Hits | Picks fell short of xP by |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2024/25 | Single (live) | 2,204 | 566 | 167 | 6 | 0.7% |
+| 2024/25 | Two-part | 2,184 | 657 (66%) | 235 | 9 | 3.1% |
+| 2024/25 | Hybrid | 2,228 | 614 (59%) | 167 | 6 | -0.4% |
+| 2025/26 | Single (live) | 2,107 (~rank 2,153,866) | 470 (49%) | 286 | 7 | 6.2% |
+| 2025/26 | Two-part | 1,989 (~rank 4,254,223) | 501 (60%) | 288 | 7 | 11.8% |
+| 2025/26 | Hybrid | 2,122 (~rank 1,920,328) | 501 (53%) | 286 | 7 | 5.6% |
+
+- 2024/25: Two-part -20, Hybrid +24 against the live model.
+- 2025/26: Two-part -118, Hybrid +15 against the live model.
+
 ## Limits
 
 - No injury news: the history data has no flags, so the bot only notices injuries once a player

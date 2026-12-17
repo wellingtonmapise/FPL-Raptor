@@ -34,6 +34,7 @@ import pandas as pd
 
 from raptor.model.features import FEATURES, build_features
 from raptor.model.history import SEASONS, cache_dir, load_history
+from raptor.model.minutes import MinutesModel
 from raptor.model.train import make_model
 from raptor.optimizer.chips import DEFAULT_WINDOWS, THRESHOLDS, ChipCopy, plan_with_chips
 from raptor.optimizer.inputs import selling_price
@@ -135,12 +136,16 @@ class Season:
         totals = frame.groupby(["element", "gameweek"])["xp"].sum()
         return {(int(e), int(w)): float(v) for (e, w), v in totals.items()}
 
-    def train(self, g: int):
+    def train(self, g: int, kind: str = "single"):
+        """The model as it would be trained before GW g: "single" (train.make_model) or "minutes" (MinutesModel)."""
         df = self.train_frame
         before = (df["season"] < self.season) | ((df["season"] == self.season) & (df["gameweek"] < g))
         cols = [f for f in FEATURES if df.loc[before, f].notna().any()]
-        model = make_model(features=cols)
-        model.fit(df.loc[before, cols], df.loc[before, "points"])
+        if kind == "minutes":
+            model = MinutesModel(features=cols).fit(df.loc[before, cols], df.loc[before, "points"], df.loc[before, "minutes"])
+        else:
+            model = make_model(features=cols)
+            model.fit(df.loc[before, cols], df.loc[before, "points"])
         return model, cols
 
 
@@ -169,7 +174,7 @@ def score_week(season: Season, g: int, lineup: list[Player], bench: list[Player]
 
 
 def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, verbose: bool = True, last_week: int = 38,
-        settings: Settings | None = None) -> dict:
+        settings: Settings | None = None, model_kind: str = "single") -> dict:
     season = Season(season_name)
     settings = settings or Settings(time_limit=20)
     windows = CHIP_WINDOWS.get(season_name, DEFAULT_WINDOWS)
@@ -180,10 +185,15 @@ def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, 
     weeks: list[WeekResult] = []
     started = time.time()
     for g in [w for w in season.gameweeks if w <= last_week]:
-        model, cols = season.train(g)
+        # "hybrid": the single model plans the squad and transfers, the two-part model picks the captain.
+        model, cols = season.train(g, "single" if model_kind == "hybrid" else model_kind)
         horizon = [w for w in season.gameweeks if w >= g][:HORIZON]
         reg = season.registered(g)
         xp = season.predict(model, cols, g, horizon, reg)
+        captain_xp = xp
+        if model_kind == "hybrid":
+            armband_model, armband_cols = season.train(g, "minutes")
+            captain_xp = season.predict(armband_model, armband_cols, g, [g], reg)
         info = reg.set_index("element")
         # Owned players who left the league still have to be sold: last known price.
         last_seen = season.rows[season.rows["gameweek"] <= g].sort_values("gameweek").groupby("element").tail(1).set_index("element")
@@ -225,16 +235,19 @@ def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, 
                 purchase[new.id] = new.price
             bank = week.bank_after
             assert len(squad) == 15, f"GW{g}: squad of {len(squad)}"
-        ordered = sorted(week.lineup, key=lambda p: -xp.get((p.id, g), 0))
-        vice = next((p for p in ordered if p != week.captain), None)
-        total, bench_points, (armband, cap_points), subs, best_captain = score_week(season, g, week.lineup, week.bench, week.captain, vice, chip)
+        captain = week.captain
+        if model_kind == "hybrid":
+            captain = max(week.lineup, key=lambda p: captain_xp.get((p.id, g), 0))
+        ordered = sorted(week.lineup, key=lambda p: -captain_xp.get((p.id, g), 0))
+        vice = next((p for p in ordered if p != captain), None)
+        total, bench_points, (armband, cap_points), subs, best_captain = score_week(season, g, week.lineup, week.bench, captain, vice, chip)
         total -= HIT_COST * week.hits
         by_id = {p.id: p for p in players}
         value = bank + sum(by_id[p].sell for p in squad)
         weeks.append(WeekResult(
             gameweek=g, chip=chip, transfers=[(o.name, i.name) for o, i in week.transfers] or [("", i.name) for i in week.bought],
             hits=week.hits,
-            free_transfers=ft, captain=(armband or week.captain).name, captain_points=cap_points, points=total,
+            free_transfers=ft, captain=(armband or captain).name, captain_points=cap_points, points=total,
             bench_points=bench_points, expected=round(week.expected_points, 2), autosubs=[(a.name, b.name) for a, b in subs],
             bank=bank, team_value=value, chip_gains=chip_gains, best_captain_points=best_captain,
         ))
@@ -256,6 +269,7 @@ def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, 
     return {
         "season": season_name,
         "chips": use_chips,
+        "model": model_kind,
         "settings": asdict(settings),
         "thresholds": {**THRESHOLDS, **(thresholds or {})},
         "total": sum(w.points for w in weeks),
@@ -281,10 +295,14 @@ def main() -> int:
     parser.add_argument("--transfer-penalty", type=float, default=Settings.transfer_penalty)
     parser.add_argument("--chip-scale", type=float, default=1.0, help="multiply every chip's bar")
     parser.add_argument("--tag", default="", help="suffix for the results file")
+    parser.add_argument("--model", choices=["single", "minutes", "hybrid"], default="single",
+                        help="single: one points model; minutes: chance of playing x points if he plays (model/minutes.py); "
+                             "hybrid: single for the squad and transfers, two-part for the captain")
     args = parser.parse_args()
     settings = Settings(time_limit=20, hit_margin=args.hit_margin, transfer_penalty=args.transfer_penalty)
     bars = {chip: bar * args.chip_scale for chip, bar in THRESHOLDS.items()}
-    result = run(args.season, use_chips=not args.no_chips, thresholds=bars, last_week=args.until, settings=settings)
+    result = run(args.season, use_chips=not args.no_chips, thresholds=bars, last_week=args.until, settings=settings,
+                 model_kind=args.model)
     OUT_DIR.mkdir(exist_ok=True)
     name = f"{args.season}{'-no-chips' if args.no_chips else ''}{f'-{args.tag}' if args.tag else ''}.json"
     (OUT_DIR / name).write_text(json.dumps(result, indent=1, default=_plain) + "\n")
