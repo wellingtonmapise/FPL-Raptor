@@ -68,6 +68,7 @@ class WeekResult:
     bank: int
     team_value: int
     chip_gains: dict[str, float] = field(default_factory=dict)  # gain if each unused chip were played this week
+    best_captain_points: int = 0  # the armband on the XI's top scorer, with hindsight
 
 
 class Season:
@@ -163,7 +164,8 @@ def score_week(season: Season, g: int, lineup: list[Player], bench: list[Player]
     armband = captain if played(captain) else (vice if vice and played(vice) else None)
     total = sum(pts(p) for p in scorers) + ((multiplier - 1) * pts(armband) if armband else 0)
     bench_points = sum(pts(p) for p in bench if p not in xi) if chip != "bboost" else 0
-    return total, bench_points, (armband, pts(armband) * multiplier if armband else 0), subs
+    best = max((pts(p) for p in scorers if played(p)), default=0) * multiplier
+    return total, bench_points, (armband, pts(armband) * multiplier if armband else 0), subs, best
 
 
 def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, verbose: bool = True, last_week: int = 38,
@@ -225,7 +227,7 @@ def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, 
             assert len(squad) == 15, f"GW{g}: squad of {len(squad)}"
         ordered = sorted(week.lineup, key=lambda p: -xp.get((p.id, g), 0))
         vice = next((p for p in ordered if p != week.captain), None)
-        total, bench_points, (armband, cap_points), subs = score_week(season, g, week.lineup, week.bench, week.captain, vice, chip)
+        total, bench_points, (armband, cap_points), subs, best_captain = score_week(season, g, week.lineup, week.bench, week.captain, vice, chip)
         total -= HIT_COST * week.hits
         by_id = {p.id: p for p in players}
         value = bank + sum(by_id[p].sell for p in squad)
@@ -234,7 +236,7 @@ def run(season_name: str, use_chips: bool, thresholds: dict[str, float] | None, 
             hits=week.hits,
             free_transfers=ft, captain=(armband or week.captain).name, captain_points=cap_points, points=total,
             bench_points=bench_points, expected=round(week.expected_points, 2), autosubs=[(a.name, b.name) for a, b in subs],
-            bank=bank, team_value=value, chip_gains=chip_gains,
+            bank=bank, team_value=value, chip_gains=chip_gains, best_captain_points=best_captain,
         ))
         # Free transfers for next week.
         if not plan.weeks or g == season.gameweeks[0]:

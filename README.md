@@ -206,6 +206,12 @@ they were measured, and the limits.
   ```
 
   Commit the updated `jobs/model/` files; the next fetch uses them.
+- **Trying a new model (shadow):** put its `xpts.joblib` and `xpts.json` in `jobs/model/candidate/`
+  instead. Each prediction run then also writes the candidate's predictions to `predictions_shadow`
+  (run `supabase/migrations/20261221000000_predictions_shadow.sql` first), which nothing in the app
+  reads. Once a few gameweeks are final, `uv run --env-file .env python -m raptor.model.shadow`
+  scores both models on the same players with the measures above. Switch only if the candidate also
+  beats the current model on the season replay; then move its files into `jobs/model/`.
 
 ## The transfer planner
 
