@@ -16,6 +16,11 @@ on:
     # Every 15 minutes, off the top of the hour (GitHub often runs those late).
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: read everything, write and send nothing, log what would happen"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,7 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }} # set only by a manual run with Dry run ticked
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: "https://fpl-raptor.vercel.app"
     steps:

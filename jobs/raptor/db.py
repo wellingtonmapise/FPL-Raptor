@@ -9,9 +9,12 @@ in the full Supabase SDK. It works with both key styles:
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Iterable
 
 import requests
+
+log = logging.getLogger("raptor.db")
 
 
 class SupabaseError(Exception):
@@ -39,7 +42,15 @@ def project_url(url: str) -> str:
 
 
 class Database:
-    def __init__(self, url: str, key: str, session: requests.Session | None = None) -> None:
+    """Supabase's REST API, with the secret key.
+
+    With dry_run=True (DRY_RUN=1), reads work as normal but every write is
+    logged and skipped, so changed job code can be tried against the live
+    database without changing it.
+    """
+
+    def __init__(self, url: str, key: str, session: requests.Session | None = None, dry_run: bool = False) -> None:
+        self.dry_run = dry_run
         self.base = project_url(url) + "/rest/v1"
         key = key.strip()
         self.session = session or requests.Session()
@@ -47,6 +58,11 @@ class Database:
         if key.startswith("eyJ"):
             headers["Authorization"] = f"Bearer {key}"
         self.session.headers.update(headers)
+
+    @staticmethod
+    def _skip(action: str, table: str, what) -> int:
+        log.info("DRY RUN: would %s %s (%s)", action, table, what)
+        return what if isinstance(what, int) else 0
 
     def _check(self, resp: requests.Response, what: str) -> requests.Response:
         if resp.status_code >= 400:
@@ -89,6 +105,8 @@ class Database:
     def upsert(self, table: str, rows: Iterable[dict], on_conflict: str, chunk_size: int = 500) -> int:
         """Insert rows, updating any that already exist. Returns rows sent."""
         rows = list(rows)
+        if self.dry_run:
+            return self._skip("upsert", table, len(rows))
         for start in range(0, len(rows), chunk_size):
             self._check(
                 self.session.post(
@@ -106,6 +124,9 @@ class Database:
         rows = list(rows)
         if not rows:
             return []
+        if self.dry_run:
+            self._skip("insert", table, len(rows))
+            return [{"id": 0, **row} for row in rows] if returning else []
         resp = self._check(
             self.session.post(
                 f"{self.base}/{table}",
@@ -120,6 +141,9 @@ class Database:
     def delete(self, table: str, filters: dict[str, str]) -> None:
         if not filters:
             raise ValueError("delete needs at least one filter")
+        if self.dry_run:
+            self._skip("delete", table, filters)
+            return
         self._check(
             self.session.delete(
                 f"{self.base}/{table}",
@@ -133,6 +157,9 @@ class Database:
     def update(self, table: str, values: dict, filters: dict[str, str]) -> None:
         if not filters:
             raise ValueError("update needs at least one filter")
+        if self.dry_run:
+            self._skip("update", table, {**filters, "set": sorted(values)})
+            return
         self._check(
             self.session.patch(
                 f"{self.base}/{table}",

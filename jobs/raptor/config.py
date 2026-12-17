@@ -11,6 +11,7 @@ class Settings:
     supabase_url: str
     supabase_secret_key: str
     league_ids: tuple[int, ...]
+    dry_run: bool = False
 
 
 def parse_ids(raw: str) -> tuple[int, ...]:
@@ -29,4 +30,10 @@ def load_settings() -> Settings:
         supabase_url=os.environ["SUPABASE_URL"],
         supabase_secret_key=os.environ["SUPABASE_SECRET_KEY"],
         league_ids=parse_ids(os.environ.get("FPL_LEAGUE_IDS", "")),
+        dry_run=is_dry_run(),
     )
+
+
+def is_dry_run() -> bool:
+    """DRY_RUN=1 (or true/yes): read everything, write and send nothing, log what would happen."""
+    return os.environ.get("DRY_RUN", "").strip().lower() in ("1", "true", "yes")

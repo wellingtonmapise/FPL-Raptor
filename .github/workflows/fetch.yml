@@ -22,6 +22,11 @@ on:
     # often starts scheduled jobs late.
     - cron: "17 */3 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: read everything, write and send nothing, log what would happen"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,7 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '' }} # set only by a manual run with Dry run ticked
       # Classic leagues to follow, comma-separated. 1086012 = BiG ReD.
       FPL_LEAGUE_IDS: "1086012"
     steps:

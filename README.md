@@ -142,7 +142,22 @@ A new user's team is picked up by the next scheduled fetch. Until then, My gamew
 | League awards | Once FPL confirms the gameweek's points: top score, wooden spoon, captain hero and fail, bench of shame, and where you finished |
 | League recap | When the AI recap is written (after the gameweek's points are final): its headline and first lines |
 
-Team news and prices come from the fetch, so they arrive within about 3 hours of FPL changing them.
+Team news and prices come from the fetch. With the light fetch switched on (below) they arrive within about 45 minutes of FPL changing them; without it, within about 3 hours.
+
+### The light fetch (news and prices)
+
+`fetch-static.yml` fetches only FPL's main data file (players, prices, flags and news, gameweeks, fixtures) every 30 minutes, so the alerts job sees team news and price changes quickly. It's logged in `job_runs` as `fetch-static`; the home page and `/api/status` keep watching the full fetch. It shares the full fetch's concurrency group, so the two never write players at once. Expected points stay on the 3-hour cycle.
+
+1. In Supabase's **SQL Editor**, run `supabase/migrations/20261219000001_price_watch.sql`, then `supabase/migrations/20261219000000_light_fetch.sql` (it starts the workflow every 30 minutes).
+2. Run **Actions → Light fetch (news and prices) → Run workflow** with **Dry run** ticked, and check the log; then once without.
+
+To stop it: `select cron.unschedule('fpl-raptor-fetch-static');` in the SQL Editor.
+
+**Price watch (shadow).** Each light fetch also records every player's net transfers since his last price change, as a share of his owners, and the share just before each real rise or fall (`price_watch`, `price_change_scores`). Nothing in the app shows it yet. After a couple of weeks, `cd jobs && uv run --env-file .env python -m raptor.prices` shows what share usually comes before a change, and how many players sit there now: the evidence for whether a prediction would be right often enough to show.
+
+### Dry runs
+
+Every job reads `DRY_RUN=1`: it reads everything and logs each write or push it would make, but writes and sends nothing. In Actions, tick **Dry run** when running **Fetch FPL data**, **Send alerts** or **Light fetch** by hand. On your laptop: `DRY_RUN=1 uv run --env-file .env python -m raptor.run`. Use it for every first run of changed job code.
 
 ## Running it on your laptop
 
@@ -298,7 +313,7 @@ if the fetch hasn't stored them yet.
 | Table | What's in it | Written |
 | --- | --- | --- |
 | `teams`, `players`, `gameweeks`, `fixtures` | Current FPL state | Every run, overwritten |
-| `player_changes` | Price, status, news and chance-of-playing changes | Every run, only what changed |
+| `player_changes` | Price, status, news and chance-of-playing changes | Every fetch and light fetch, only what changed |
 | `leagues`, `league_members` | Standings of followed leagues | Every run |
 | `entry_gameweeks`, `picks` | Each tracked manager's squad, captain, chip, points, bank | Current and previous gameweek, until FPL confirms final points |
 | `player_gameweeks` | Each player's points, minutes and bonus per gameweek | Current and previous gameweek, until FPL confirms final points |
@@ -312,7 +327,8 @@ if the fetch hasn't stored them yet.
 | `followed_leagues` | Leagues users asked Raptor to follow, with each request's status (only they can see theirs) | By the app (requests), then checked by the fetch |
 | `notification_prefs`, `push_subscriptions` | Which alerts each user wants; their devices | By the app, on the Notifications page |
 | `notifications_sent` | Every alert sent, so none goes out twice | By the alerts job |
-| `job_runs` | One row per fetch, prediction, plan, recap or alerts run, with status and a summary | Every run |
+| `job_runs` | One row per fetch, light fetch (`fetch-static`), prediction, plan, recap or alerts run, with status and a summary | Every run |
+| `price_watch`, `price_change_scores` | Net transfers against ownership per player, and the score before each real price change (shadow; jobs only) | Every light fetch |
 
 Things worth knowing about FPL's data:
 

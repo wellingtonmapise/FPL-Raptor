@@ -262,13 +262,17 @@ def ordinal(n: int) -> str:
 class PushSender:
     """Sends one encrypted Web Push message, signed with the VAPID key."""
 
-    def __init__(self, private_key: str, subject: str, session: requests.Session | None = None) -> None:
+    def __init__(self, private_key: str, subject: str, session: requests.Session | None = None, dry_run: bool = False) -> None:
         self.private_key = private_key.strip()
         self.subject = subject
         self.session = session or requests.Session()
+        self.dry_run = dry_run
 
     def send(self, subscription: dict, payload: dict, ttl: int = 12 * 3600, urgency: str = "normal") -> str:
         """Returns 'ok', 'gone' (device unsubscribed) or 'error: ...'."""
+        if self.dry_run:
+            log.info("DRY RUN: would send %r", payload.get("title"))
+            return "ok"
         from pywebpush import WebPushException, webpush
 
         try:
@@ -591,8 +595,8 @@ def main() -> int:
         return 0  # not a failure: avoids a failed run every 15 minutes before setup
 
     settings = load_settings()
-    db = Database(settings.supabase_url, settings.supabase_secret_key)
-    sender = PushSender(private_key, os.environ.get("VAPID_SUBJECT", "https://fpl-raptor.vercel.app"))
+    db = Database(settings.supabase_url, settings.supabase_secret_key, dry_run=settings.dry_run)
+    sender = PushSender(private_key, os.environ.get("VAPID_SUBJECT", "https://fpl-raptor.vercel.app"), dry_run=settings.dry_run)
 
     run = db.insert("job_runs", [{"job": JOB_NAME}], returning=True)[0]
     run_filter = {"id": f"eq.{run['id']}"}

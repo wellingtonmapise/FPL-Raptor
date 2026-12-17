@@ -274,7 +274,7 @@ def run_plans(fpl: FplClient, db: Database, now: datetime, clock=time.monotonic)
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = load_settings()
-    db = Database(settings.supabase_url, settings.supabase_secret_key)
+    db = Database(settings.supabase_url, settings.supabase_secret_key, dry_run=settings.dry_run)
     run = db.insert("job_runs", [{"job": JOB_NAME}], returning=True)[0]
     run_filter = {"id": f"eq.{run['id']}"}
     try:
