@@ -91,7 +91,8 @@
    "autosubs": [],
    "bank": 0,
    "team_value": 1000,
-   "chip_gains": {}
+   "chip_gains": {},
+   "best_captain_points": 26
   },
   {
    "gameweek": 2,
@@ -157,7 +158,8 @@
     "freehit": 2.23,
     "bboost": 2.36,
     "3xc": 7.79
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 3,
@@ -191,7 +193,8 @@
     "freehit": 5.91,
     "bboost": 8.56,
     "3xc": 6.41
-   }
+   },
+   "best_captain_points": 20
   },
   {
    "gameweek": 4,
@@ -221,7 +224,8 @@
     "freehit": 10.25,
     "bboost": 8.33,
     "3xc": 8.74
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 5,
@@ -250,7 +254,8 @@
     "freehit": 7.59,
     "bboost": 2.94,
     "3xc": 7.24
-   }
+   },
+   "best_captain_points": 20
   },
   {
    "gameweek": 6,
@@ -280,7 +285,8 @@
     "freehit": 8.41,
     "bboost": 7.86,
     "3xc": 6.5
-   }
+   },
+   "best_captain_points": 20
   },
   {
    "gameweek": 7,
@@ -313,7 +319,8 @@
     "freehit": 10.16,
     "bboost": 4.36,
     "3xc": 7.91
-   }
+   },
+   "best_captain_points": 36
   },
   {
    "gameweek": 8,
@@ -338,7 +345,8 @@
     "freehit": 3.3,
     "bboost": 10.11,
     "3xc": 9.06
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 9,
@@ -368,7 +376,8 @@
     "freehit": 6.15,
     "bboost": 9.48,
     "3xc": 7.4
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 10,
@@ -388,7 +397,8 @@
     "freehit": 8.73,
     "bboost": 9.11,
     "3xc": 7.15
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 11,
@@ -422,7 +432,8 @@
     "freehit": 9.64,
     "bboost": 9.49,
     "3xc": 8.22
-   }
+   },
+   "best_captain_points": 20
   },
   {
    "gameweek": 12,
@@ -452,7 +463,8 @@
     "freehit": 8.08,
     "bboost": 9.97,
     "3xc": 6.24
-   }
+   },
+   "best_captain_points": 16
   },
   {
    "gameweek": 13,
@@ -477,7 +489,8 @@
     "freehit": 8.41,
     "bboost": 9.29,
     "3xc": 6.1
-   }
+   },
+   "best_captain_points": 22
   },
   {
    "gameweek": 14,
@@ -502,7 +515,8 @@
     "freehit": 7.8,
     "bboost": 8.46,
     "3xc": 7.6
-   }
+   },
+   "best_captain_points": 28
   },
   {
    "gameweek": 15,
@@ -527,7 +541,8 @@
     "freehit": 9.26,
     "bboost": 8.23,
     "3xc": 5.98
-   }
+   },
+   "best_captain_points": 36
   },
   {
    "gameweek": 16,
@@ -568,7 +583,8 @@
     "freehit": 2.65,
     "bboost": 12.91,
     "3xc": 7.0
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 17,
@@ -633,7 +649,8 @@
     "freehit": 8.1,
     "bboost": 10.7,
     "3xc": 9.0
-   }
+   },
+   "best_captain_points": 32
   },
   {
    "gameweek": 18,
@@ -665,7 +682,8 @@
    "chip_gains": {
     "bboost": 10.27,
     "3xc": 10.0
-   }
+   },
+   "best_captain_points": 22
   },
   {
    "gameweek": 19,
@@ -693,7 +711,8 @@
    "team_value": 984,
    "chip_gains": {
     "3xc": 6.1
-   }
+   },
+   "best_captain_points": 18
   },
   {
    "gameweek": 20,
@@ -743,7 +762,8 @@
     "freehit": 9.79,
     "bboost": 9.52,
     "3xc": 7.1
-   }
+   },
+   "best_captain_points": 34
   },
   {
    "gameweek": 21,
@@ -772,7 +792,8 @@
     "freehit": 4.63,
     "bboost": 10.56,
     "3xc": 6.94
-   }
+   },
+   "best_captain_points": 24
   },
   {
    "gameweek": 22,
@@ -797,7 +818,8 @@
     "freehit": 5.21,
     "bboost": 11.77,
     "3xc": 5.43
-   }
+   },
+   "best_captain_points": 8
   },
   {
    "gameweek": 23,
@@ -831,7 +853,8 @@
     "freehit": 4.36,
     "bboost": 12.97,
     "3xc": 6.64
-   }
+   },
+   "best_captain_points": 24
   },
   {
    "gameweek": 24,
@@ -861,7 +884,8 @@
     "freehit": 9.64,
     "bboost": 10.25,
     "3xc": 5.52
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 25,
@@ -898,7 +922,8 @@
     "freehit": 1.82,
     "bboost": 10.99,
     "3xc": 6.69
-   }
+   },
+   "best_captain_points": 22
   },
   {
    "gameweek": 26,
@@ -963,7 +988,8 @@
     "freehit": 15.91,
     "bboost": 13.04,
     "3xc": 9.43
-   }
+   },
+   "best_captain_points": 28
   },
   {
    "gameweek": 27,
@@ -991,7 +1017,8 @@
    "chip_gains": {
     "bboost": 12.71,
     "3xc": 5.79
-   }
+   },
+   "best_captain_points": 14
   },
   {
    "gameweek": 28,
@@ -1015,7 +1042,8 @@
    "chip_gains": {
     "bboost": 10.88,
     "3xc": 5.4
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 29,
@@ -1044,7 +1072,8 @@
    "chip_gains": {
     "bboost": 14.64,
     "3xc": 6.86
-   }
+   },
+   "best_captain_points": 38
   },
   {
    "gameweek": 30,
@@ -1073,7 +1102,8 @@
    "chip_gains": {
     "bboost": 12.26,
     "3xc": 5.74
-   }
+   },
+   "best_captain_points": 20
   },
   {
    "gameweek": 31,
@@ -1097,7 +1127,8 @@
    "chip_gains": {
     "bboost": 1.36,
     "3xc": 6.12
-   }
+   },
+   "best_captain_points": 26
   },
   {
    "gameweek": 32,
@@ -1126,7 +1157,8 @@
    "chip_gains": {
     "bboost": 10.16,
     "3xc": 9.46
-   }
+   },
+   "best_captain_points": 30
   },
   {
    "gameweek": 33,
@@ -1155,7 +1187,8 @@
    "chip_gains": {
     "bboost": 11.8,
     "3xc": 9.26
-   }
+   },
+   "best_captain_points": 16
   },
   {
    "gameweek": 34,
@@ -1179,7 +1212,8 @@
    "chip_gains": {
     "bboost": 3.54,
     "3xc": 5.89
-   }
+   },
+   "best_captain_points": 24
   },
   {
    "gameweek": 35,
@@ -1203,7 +1237,8 @@
    "chip_gains": {
     "bboost": 7.46,
     "3xc": 5.13
-   }
+   },
+   "best_captain_points": 28
   },
   {
    "gameweek": 36,
@@ -1232,7 +1267,8 @@
    "chip_gains": {
     "bboost": 9.37,
     "3xc": 9.23
-   }
+   },
+   "best_captain_points": 45
   },
   {
    "gameweek": 37,
@@ -1255,7 +1291,8 @@
    "team_value": 973,
    "chip_gains": {
     "bboost": 12.42
-   }
+   },
+   "best_captain_points": 18
   },
   {
    "gameweek": 38,
@@ -1278,7 +1315,8 @@
    "team_value": 971,
    "chip_gains": {
     "bboost": 13.29
-   }
+   },
+   "best_captain_points": 28
   }
  ]
 }

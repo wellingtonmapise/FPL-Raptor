@@ -26,6 +26,8 @@ log scale).
   so its errors lean upwards)
 - 88 transfers and 7 hits (−28)
 - Captains: 470 points; bench left 286 points unused
+- With hindsight, the armband on each week's top scorer in the XI would have made 951:
+  the bot's picks took 49% of that
 - Chips: Wildcard GW2 (34), Free Hit GW17 (67), Bench Boost GW18 (45), Triple Captain GW19 (42), Wildcard GW20 (50), Free Hit GW26 (65), Triple Captain GW36 (124), Bench Boost GW38 (54)
 - Best week GW36 (124), worst GW22 (26)
 
