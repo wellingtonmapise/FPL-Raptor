@@ -1,0 +1,50 @@
+# Re-plan on demand: runs the transfer planner once, for one request from
+# Build your own ("Re-plan from this draft"). A database trigger on
+# replan_requests starts it with the request's id
+# (supabase/migrations/20261220000000_replan_requests.sql); the job checks
+# the request and writes the result back to it.
+#
+# Needs the same secrets as the fetch: SUPABASE_URL, SUPABASE_SECRET_KEY.
+
+name: Re-plan from a draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: The replan_requests id
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One run per request; never waits behind the fetch.
+concurrency:
+  group: replan-${{ inputs.request_id }}
+  cancel-in-progress: false
+
+jobs:
+  replan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: jobs
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      REQUEST_ID: ${{ inputs.request_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          working-directory: jobs
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+
+      - name: Plan from the draft
+        run: uv run --no-dev python -m raptor.optimizer.replan

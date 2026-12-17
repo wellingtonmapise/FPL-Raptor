@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import DraftPlanner from "@/components/DraftPlanner";
+import { replanEnabled } from "@/lib/replan";
 import PlanWeeks from "@/components/PlanWeeks";
 import { nextGameweek } from "@/lib/gameweek";
 import LocalTime from "@/components/LocalTime";
@@ -151,7 +152,7 @@ export default async function PlannerPage({ searchParams }: PageProps<"/planner"
       <ModeTabs build={build} />
       <p className="mb-5 text-xs leading-relaxed text-muted">Based on your last-deadline squad. Transfers since then aren’t visible yet. Drafts and suggestions don’t make changes in FPL.</p>
       {build ? (
-        loaded?.ok ? <DraftPlanner key={loaded.data.storageKey} {...loaded.data} /> : <Card title="Your draft isn’t ready"><p className="text-sm text-muted">{loaded && !loaded.ok ? loaded.reason : "Try loading the planner again."}</p><a href="/planner?mode=build" className="button-secondary mt-4">Try again</a></Card>
+        loaded?.ok ? <DraftPlanner key={loaded.data.storageKey} {...loaded.data} replanEnabled={replanEnabled()} /> : <Card title="Your draft isn’t ready"><p className="text-sm text-muted">{loaded && !loaded.ok ? loaded.reason : "Try loading the planner again."}</p><a href="/planner?mode=build" className="button-secondary mt-4">Try again</a></Card>
       ) : !data || !first || !top ? (
         <Card title={planError ? "Your suggestion couldn’t load" : "Your first plan isn’t ready yet"}>
           <p className="text-sm leading-relaxed text-muted">{planError ? "Try again in a moment. Your saved drafts are still available in Build your own." : "Plans update about every 3 hours. You can build your own while waiting for the next suggestion."}</p>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteDraft, saveDraft, type SavedDraft } from "@/app/planner/actions";
 import GameweekPicker from "@/components/GameweekPicker";
 import PlayerLink from "@/components/PlayerLink";
+import ReplanSheet from "@/components/ReplanSheet";
 import { hasDraftProjection, moveSignature, readLocalDraft, readPlannerHandoff, type DraftIdentity, type PredictionCoverage } from "@/lib/plannerView";
 import Pitch from "@/components/Pitch";
 import { usePlayerSheet } from "@/components/PlayerSheet";
@@ -38,6 +39,7 @@ type Props = {
   fixtures: TeamFixtures; // club id -> gameweek -> matches
   botMoves: Move[] | null;
   drafts: SavedDraft[] | null; // null: saving isn't available
+  replanEnabled?: boolean; // "Re-plan from this draft" (REPLAN_ENABLED=true)
 };
 
 type Replacement = {
@@ -89,7 +91,7 @@ function SheetAction({ onClick, children, note }: { onClick: () => void; childre
   );
 }
 
-export default function DraftPlanner({ base, players, fixtures, botMoves, drafts: savedDrafts, storageKey, predictionCoverage, notes, botRange, fixturesAvailable }: Props) {
+export default function DraftPlanner({ base, players, fixtures, botMoves, drafts: savedDrafts, storageKey, predictionCoverage, notes, botRange, fixturesAvailable, replanEnabled = false }: Props) {
   const lookup = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const { open: openCard } = usePlayerSheet();
   const firstGameweek = base.gameweeks[0];
@@ -103,6 +105,7 @@ export default function DraftPlanner({ base, players, fixtures, botMoves, drafts
   const [incoming, setIncoming] = useState<Replacement[]>([]);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
   const [showTools, setShowTools] = useState(false);
+  const [replanFor, setReplanFor] = useState<Move[] | null>(null);
   const [showSave, setShowSave] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -438,8 +441,17 @@ export default function DraftPlanner({ base, players, fixtures, botMoves, drafts
             {botMoves && <SheetAction onClick={() => requestReplacement({ title: "Use the suggested plan?", description: "This replaces the current draft’s moves with the latest suggestion. You can edit it afterward.", moves: botMoves, draft: null, savedMoves: [], notice: "Loaded the suggested plan. Change anything you like." })}>Use suggested plan</SheetAction>}
             <SheetAction onClick={() => requestReplacement({ title: "Start a new draft?", description: "This returns to your last-deadline squad. Saved drafts remain available.", moves: [], draft: null, savedMoves: [], notice: "Started a new draft." })}>Start over</SheetAction>
             {drafts && <SheetAction onClick={openSave}>Save as a new draft</SheetAction>}
+            {replanEnabled && <SheetAction onClick={() => { setShowTools(false); setReplanFor([...moves]); }}>Re-plan from this draft</SheetAction>}
           </div>
         </Sheet>
+      )}
+      {replanFor && (
+        <ReplanSheet
+          gameweeks={base.gameweeks}
+          moves={replanFor}
+          onClose={() => setReplanFor(null)}
+          onLoad={(next) => { setReplanFor(null); requestReplacement({ title: "Use the re-planned moves?", description: "This replaces the current draft’s moves with your first-week transfers plus the planner’s plan from there. You can edit it afterward.", moves: next, draft: null, savedMoves: [], notice: "Loaded the re-plan. Change anything you like." }); }}
+        />
       )}
       {replacement && (
         <Sheet title={replacement.title} onClose={() => setReplacement(null)}>
